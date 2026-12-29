@@ -1,6 +1,6 @@
 # Going live
 
-Status: built and tested on a laptop. Nothing is deployed yet.
+Status: the map is live at https://paddybird.vercel.app, deployed by hand with the Vercel CLI from `app/`. Still to do: the database, officer codes and automatic deployment (steps 2 to 6).
 
 ## What runs where
 
@@ -20,8 +20,8 @@ The heavy work (layers 1 to 4) stays in the notebooks. `app/build_data.py` turns
 
 ## First deployment
 
-1. Vercel: import the GitHub repository and set **Root Directory** to `app`. The first deployment goes straight to production; without a database it shows the map and refuses to save checks.
-2. Vercel Marketplace: add Neon and connect it to the **Production** environment only. This sets `DATABASE_URL`. Previews then have no database, so a test can never write to real data.
+1. Vercel: done by hand for now. For automatic deployment, merge to `main`, then connect the GitHub repository to the `paddybird` project and set **Root Directory** to `app`. Without a database the site shows the map and refuses to save checks.
+2. Vercel Marketplace: accept Neon's terms, add Neon (free plan, region `sin1`, the same as the function) and connect it to the **Production** environment only. This sets `DATABASE_URL`, which takes effect on the next deployment. Previews then have no database, so a test can never write to real data.
 3. Vercel settings, Production only: `PADDYBIRD_CODES`, as `Officer 1:code,Officer 2:code`. Make each code with `python -c "import secrets; print(secrets.token_urlsafe(16))"`.
 4. GitHub, repository variable `APP_URL`: the production address, no slash at the end.
 5. GitHub, protect `main`: require the `app` and `notebook` checks to pass.
