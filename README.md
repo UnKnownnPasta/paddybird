@@ -9,6 +9,7 @@ The question the project asks: how many wrong unit calls does a flood map leave 
 | Path | What |
 |---|---|
 | `notebooks/` | The five layers as runnable notebooks (`01` to `06`), the `paddybird` helper package, committed artifacts and a small offline data cache |
+| `app/` | The phone map: `tool.py` (layer 5), `server.py` (API) and `static/` (the map). See `docs/DEPLOYMENT.md` |
 | `paper/ncdte/` | NCDTE-2026 paper (Word) and the script that builds it |
 | `docs/` | `LAYERS.md`, the proposal, the partial mini project report and its build sources |
 | `research/` | The calibration, threshold-allocation and routing simulations that came before the notebooks |
@@ -25,6 +26,16 @@ python -m venv .venv
 ```
 
 Notebook 04 takes about 10 minutes on CPU; the others take 1 to 3 minutes. Notebooks run offline from `notebooks/data/` (set `PADDYBIRD_OFFLINE=1`) and fetch live data otherwise. Use `python -m nbconvert`, not `python -m jupyter nbconvert`, inside the venv.
+
+### The app
+
+```bash
+python -m pip install -r app/requirements-dev.txt
+PADDYBIRD_CODES="Officer 1:pick-a-code" python -m uvicorn --app-dir app server:app    # http://localhost:8000
+python -m pytest app
+```
+
+After re-running layers 1 to 4, run `python app/build_data.py` to refresh what the map shows.
 
 ## Rules the notebooks follow
 

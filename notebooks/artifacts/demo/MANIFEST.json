@@ -1,7 +1,7 @@
 {
  "notebook": "06_live_region_demo.ipynb",
- "status": "skipped",
- "reason": "PADDYBIRD_OFFLINE=1",
+ "status": "live",
+ "reason": "",
  "region": {
   "name": "Barpeta district, Assam (box inside the district)",
   "state": "Assam",
@@ -12,7 +12,27 @@
    26.45
   ]
  },
- "scenes": [],
+ "scenes": [
+  {
+   "id": "S1A_IW_GRDH_1SDV_20260310T235514_20260310T235539_063572_07FD4A_rtc",
+   "date": "2026-03-10",
+   "sensor": "Sentinel-1 RTC VV (dry pass)",
+   "orbit": 150,
+   "platform": "sentinel-1a"
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20260715T235432_20260715T235457_003691_00699F_rtc",
+   "date": "2026-07-15",
+   "sensor": "Sentinel-1 RTC VV (wet pass)",
+   "orbit": 150,
+   "platform": "sentinel-1d"
+  },
+  {
+   "id": "ESA_WorldCover_10m_2021_v200_N24E090",
+   "date": "2021",
+   "sensor": "ESA WorldCover 10 m (mask)"
+  }
+ ],
  "ground_truth": false,
  "accuracy_claim": null,
  "statement": "No field ground truth exists for this region; no accuracy claim is made.",
@@ -23,22 +43,22 @@
   "no field checks; s_u from a 0.05 floor and n_eff = px/25",
   "stand-in road lattice, not OSM"
  ],
- "run_utc": "2026-11-18T06:23:47+00:00",
+ "run_utc": "2026-12-29T18:01:01+00:00",
  "versions": {
-  "python": "3.11.9",
-  "numpy": "2.4.6",
-  "pandas": "3.1.1"
+  "python": "3.14.2",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2"
  },
  "code_sha256_16": {
-  "paddybird/intake.py": "e82c67416a2e9f6c",
-  "paddybird/card.py": "828d7cbe8d3e959c",
-  "paddybird/views.py": "6a04e4661bf3232b"
+  "paddybird/receipts.py": "cc4cc6d8ee516b84",
+  "paddybird/routing.py": "787afb69dff4218e",
+  "paddybird/views.py": "bd0061df41b4db61"
  },
  "files": {
-  "cards.json": "eb3d24870ae14f4d",
+  "cards.json": "622837c79c78eb82",
   "radar_maps.png": "9c3d544aa43062a6",
   "route_view.png": "d84bd13c2554d4b0",
-  "unit_calls.csv": "e7f95ea6b1b8ea13",
+  "unit_calls.csv": "9462c21ad25fd7ae",
   "unit_map.png": "72cef97cf8290eda"
  }
 }

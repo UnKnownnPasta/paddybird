@@ -8,7 +8,7 @@ Step-by-step, runnable implementation of the five layers in `docs/LAYERS.md`. Th
 | `02_mapping.ipynb` | 2 Mapping | `layer1/` | `layer2/` calibrated P(flooded paddy) per pixel, duration |
 | `03_estimation.ipynb` | 3 Estimation | `layer1/`, `layer2/` | `layer3/` theta_u, calls, P_u |
 | `04_field_planning.ipynb` | 4 Field planning | `layer1/`, `layer2/`, `layer3/` | `layer4/` checks, routes, inclusion probs |
-| `05_tool.ipynb` | 5 Tool | all | `layer5/` unit-calls table, route view, card |
+| `05_tool.ipynb` | 5 Tool | all | `layer5/` unit calls and cards, from the functions in `app/tool.py` |
 | `06_live_region_demo.ipynb` | live Indian paddy region on top | STAC | `demo/` (no accuracy claim, no ground truth) |
 
 ## Rules every notebook follows

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Flooded cropland map and field checks">
+<title>Paddybird</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+<script src="/vendor/leaflet.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="wet" viewBox="0 0 24 24"><path d="M12 2C8 8 5 11.5 5 15a7 7 0 0 0 14 0c0-3.5-3-7-7-13z"/></symbol>
+  <symbol id="dry" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.2 4.2 7 7M17 17l2.8 2.800M4.2 19.8 7 17M17 7l2.8-2.8" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M12 3v13M6 9l6-6 6 6M4 15v6h16v-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="me" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M12 2l8 19-8-4-8 4z"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12H8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+<main id="map" aria-label="Map of units"></main>
+<div id="area" role="group" aria-label="Area">
+  <button data-area="godavari">Simulated</button><button data-area="india">Radar</button>
+</div>
+<div id="tools">
+  <button id="outbox" aria-label="Checks waiting to send"><svg><use href="#send"/></svg><b></b></button>
+  <button id="locate" aria-label="Show my location and attach it to checks" aria-pressed="false"><svg><use href="#me"/></svg></button>
+  <button id="least" aria-label="Go to the next least certain unit"><svg><use href="#next"/></svg></button>
+</div>
+<div id="key" role="img" aria-label="Orange: 25 percent flooded or less. Blue: more than 25 percent. Stronger colour: more certain."><i></i><i></i><i></i><span>25%</span><i></i><i></i><i></i></div>
+<p id="status" role="status"></p>
+<section id="sheet" aria-label="Selected unit" hidden></section>
+<noscript>Paddybird needs JavaScript.</noscript>
+</body>
+</html>

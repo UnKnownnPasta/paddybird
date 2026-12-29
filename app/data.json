@@ -1,0 +1,1181 @@
+{
+ "tau": 0.25,
+ "m": 1.0,
+ "map_sd": 0.128443,
+ "areas": {
+  "godavari": "Practice area, Godavari delta. The roads are real. The flood map is simulated.",
+  "india": "Real radar flood map, India event of Sen1Floods11. No routes are planned here."
+ },
+ "units": [
+  {
+   "id": "G0000",
+   "area": "godavari",
+   "lat": 16.63,
+   "lon": 81.96,
+   "W": [
+    0.85346,
+    0.14654
+   ],
+   "f": [
+    0.144747,
+    0.692748
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0001",
+   "area": "godavari",
+   "lat": 16.63,
+   "lon": 81.98,
+   "W": [
+    0.807666,
+    0.192334
+   ],
+   "f": [
+    0.16761,
+    0.716247
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0002",
+   "area": "godavari",
+   "lat": 16.63,
+   "lon": 82.0,
+   "W": [
+    0.783582,
+    0.216418
+   ],
+   "f": [
+    0.169752,
+    0.705971
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0003",
+   "area": "godavari",
+   "lat": 16.63,
+   "lon": 82.02,
+   "W": [
+    0.925712,
+    0.074288
+   ],
+   "f": [
+    0.108338,
+    0.674067
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0004",
+   "area": "godavari",
+   "lat": 16.63,
+   "lon": 82.04,
+   "W": [
+    0.754749,
+    0.245251
+   ],
+   "f": [
+    0.172499,
+    0.703432
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0005",
+   "area": "godavari",
+   "lat": 16.63,
+   "lon": 82.06,
+   "W": [
+    0.701832,
+    0.298168
+   ],
+   "f": [
+    0.196179,
+    0.716357
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0100",
+   "area": "godavari",
+   "lat": 16.61,
+   "lon": 81.96,
+   "W": [
+    0.962021,
+    0.037979
+   ],
+   "f": [
+    0.084254,
+    0.641965
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0101",
+   "area": "godavari",
+   "lat": 16.61,
+   "lon": 81.98,
+   "W": [
+    0.938962,
+    0.061038
+   ],
+   "f": [
+    0.098898,
+    0.673757
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0102",
+   "area": "godavari",
+   "lat": 16.61,
+   "lon": 82.0,
+   "W": [
+    0.919295,
+    0.080705
+   ],
+   "f": [
+    0.108801,
+    0.662378
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0103",
+   "area": "godavari",
+   "lat": 16.61,
+   "lon": 82.02,
+   "W": [
+    0.898949,
+    0.101051
+   ],
+   "f": [
+    0.12342,
+    0.672881
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0104",
+   "area": "godavari",
+   "lat": 16.61,
+   "lon": 82.04,
+   "W": [
+    0.643269,
+    0.356731
+   ],
+   "f": [
+    0.207122,
+    0.727286
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0105",
+   "area": "godavari",
+   "lat": 16.61,
+   "lon": 82.06,
+   "W": [
+    0.534079,
+    0.465921
+   ],
+   "f": [
+    0.230412,
+    0.758447
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0200",
+   "area": "godavari",
+   "lat": 16.59,
+   "lon": 81.96,
+   "W": [
+    0.985419,
+    0.014581
+   ],
+   "f": [
+    0.053666,
+    0.655501
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0201",
+   "area": "godavari",
+   "lat": 16.59,
+   "lon": 81.98,
+   "W": [
+    0.911156,
+    0.088844
+   ],
+   "f": [
+    0.109521,
+    0.687239
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0202",
+   "area": "godavari",
+   "lat": 16.59,
+   "lon": 82.0,
+   "W": [
+    0.845032,
+    0.154968
+   ],
+   "f": [
+    0.14473,
+    0.6895
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0203",
+   "area": "godavari",
+   "lat": 16.59,
+   "lon": 82.02,
+   "W": [
+    0.822991,
+    0.177009
+   ],
+   "f": [
+    0.156236,
+    0.693806
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0204",
+   "area": "godavari",
+   "lat": 16.59,
+   "lon": 82.04,
+   "W": [
+    0.534758,
+    0.465242
+   ],
+   "f": [
+    0.225818,
+    0.749658
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0205",
+   "area": "godavari",
+   "lat": 16.59,
+   "lon": 82.06,
+   "W": [
+    0.620549,
+    0.379451
+   ],
+   "f": [
+    0.200763,
+    0.73947
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0300",
+   "area": "godavari",
+   "lat": 16.57,
+   "lon": 81.96,
+   "W": [
+    0.973889,
+    0.026111
+   ],
+   "f": [
+    0.07015,
+    0.651067
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0301",
+   "area": "godavari",
+   "lat": 16.57,
+   "lon": 81.98,
+   "W": [
+    0.85351,
+    0.14649
+   ],
+   "f": [
+    0.140536,
+    0.692087
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0302",
+   "area": "godavari",
+   "lat": 16.57,
+   "lon": 82.0,
+   "W": [
+    0.797898,
+    0.202102
+   ],
+   "f": [
+    0.165012,
+    0.70962
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0303",
+   "area": "godavari",
+   "lat": 16.57,
+   "lon": 82.02,
+   "W": [
+    0.824686,
+    0.175314
+   ],
+   "f": [
+    0.156371,
+    0.695036
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0304",
+   "area": "godavari",
+   "lat": 16.57,
+   "lon": 82.04,
+   "W": [
+    0.639878,
+    0.360122
+   ],
+   "f": [
+    0.206922,
+    0.737422
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0305",
+   "area": "godavari",
+   "lat": 16.57,
+   "lon": 82.06,
+   "W": [
+    0.728383,
+    0.271617
+   ],
+   "f": [
+    0.181874,
+    0.7141
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0400",
+   "area": "godavari",
+   "lat": 16.55,
+   "lon": 81.96,
+   "W": [
+    0.738644,
+    0.261356
+   ],
+   "f": [
+    0.184431,
+    0.720074
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0401",
+   "area": "godavari",
+   "lat": 16.55,
+   "lon": 81.98,
+   "W": [
+    0.550508,
+    0.449492
+   ],
+   "f": [
+    0.226747,
+    0.745647
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0402",
+   "area": "godavari",
+   "lat": 16.55,
+   "lon": 82.0,
+   "W": [
+    0.677966,
+    0.322034
+   ],
+   "f": [
+    0.206642,
+    0.729927
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0403",
+   "area": "godavari",
+   "lat": 16.55,
+   "lon": 82.02,
+   "W": [
+    0.748814,
+    0.251186
+   ],
+   "f": [
+    0.174902,
+    0.704717
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0404",
+   "area": "godavari",
+   "lat": 16.55,
+   "lon": 82.04,
+   "W": [
+    0.657288,
+    0.342712
+   ],
+   "f": [
+    0.202793,
+    0.7371
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0405",
+   "area": "godavari",
+   "lat": 16.55,
+   "lon": 82.06,
+   "W": [
+    0.824407,
+    0.175593
+   ],
+   "f": [
+    0.160052,
+    0.684982
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0500",
+   "area": "godavari",
+   "lat": 16.53,
+   "lon": 81.96,
+   "W": [
+    0.674915,
+    0.325085
+   ],
+   "f": [
+    0.197766,
+    0.725745
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0501",
+   "area": "godavari",
+   "lat": 16.53,
+   "lon": 81.98,
+   "W": [
+    0.542373,
+    0.457627
+   ],
+   "f": [
+    0.2291,
+    0.748505
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0502",
+   "area": "godavari",
+   "lat": 16.53,
+   "lon": 82.0,
+   "W": [
+    0.674576,
+    0.325424
+   ],
+   "f": [
+    0.196117,
+    0.720422
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0503",
+   "area": "godavari",
+   "lat": 16.53,
+   "lon": 82.02,
+   "W": [
+    0.800339,
+    0.199661
+   ],
+   "f": [
+    0.163735,
+    0.703313
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0504",
+   "area": "godavari",
+   "lat": 16.53,
+   "lon": 82.04,
+   "W": [
+    0.649492,
+    0.350508
+   ],
+   "f": [
+    0.209374,
+    0.738199
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "G0505",
+   "area": "godavari",
+   "lat": 16.53,
+   "lon": 82.06,
+   "W": [
+    0.842373,
+    0.157627
+   ],
+   "f": [
+    0.146384,
+    0.686527
+   ],
+   "evidence": "Simulated flood layer, no satellite scene"
+  },
+  {
+   "id": "India_1050276_u00",
+   "area": "india",
+   "lat": 26.19919,
+   "lon": 92.51066,
+   "W": [
+    0.994189,
+    0.005811
+   ],
+   "f": [
+    0.135928,
+    0.8312
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_1050276"
+  },
+  {
+   "id": "India_1050276_u01",
+   "area": "india",
+   "lat": 26.19919,
+   "lon": 92.52216,
+   "W": [
+    0.972884,
+    0.027116
+   ],
+   "f": [
+    0.115514,
+    0.624848
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_1050276"
+  },
+  {
+   "id": "India_1050276_u10",
+   "area": "india",
+   "lat": 26.18769,
+   "lon": 92.51066,
+   "W": [
+    0.964783,
+    0.035217
+   ],
+   "f": [
+    0.102327,
+    0.586667
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_1050276"
+  },
+  {
+   "id": "India_1050276_u11",
+   "area": "india",
+   "lat": 26.18769,
+   "lon": 92.52216,
+   "W": [
+    0.989058,
+    0.010942
+   ],
+   "f": [
+    0.071261,
+    0.553561
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_1050276"
+  },
+  {
+   "id": "India_1072277_u01",
+   "area": "india",
+   "lat": 26.24518,
+   "lon": 93.07409,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.10745,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_1072277"
+  },
+  {
+   "id": "India_1072277_u10",
+   "area": "india",
+   "lat": 26.23368,
+   "lon": 93.06259,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.128816,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_1072277"
+  },
+  {
+   "id": "India_1072277_u11",
+   "area": "india",
+   "lat": 26.23368,
+   "lon": 93.07409,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.119363,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_1072277"
+  },
+  {
+   "id": "India_500266_u00",
+   "area": "india",
+   "lat": 26.1072,
+   "lon": 92.64865,
+   "W": [
+    0.99359,
+    0.00641
+   ],
+   "f": [
+    0.055423,
+    0.622286
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_500266"
+  },
+  {
+   "id": "India_500266_u01",
+   "area": "india",
+   "lat": 26.1072,
+   "lon": 92.66014,
+   "W": [
+    0.980292,
+    0.019708
+   ],
+   "f": [
+    0.11232,
+    0.785448
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_500266"
+  },
+  {
+   "id": "India_500266_u10",
+   "area": "india",
+   "lat": 26.0957,
+   "lon": 92.64865,
+   "W": [
+    0.998274,
+    0.001726
+   ],
+   "f": [
+    0.068367,
+    0.624
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_500266"
+  },
+  {
+   "id": "India_500266_u11",
+   "area": "india",
+   "lat": 26.0957,
+   "lon": 92.66014,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.048693,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_500266"
+  },
+  {
+   "id": "India_707886_u00",
+   "area": "india",
+   "lat": 25.78524,
+   "lon": 93.0166,
+   "W": [
+    0.999433,
+    0.000567
+   ],
+   "f": [
+    0.006918,
+    0.96
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_707886"
+  },
+  {
+   "id": "India_707886_u01",
+   "area": "india",
+   "lat": 25.78524,
+   "lon": 93.02809,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.007909,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_707886"
+  },
+  {
+   "id": "India_707886_u10",
+   "area": "india",
+   "lat": 25.77374,
+   "lon": 93.0166,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.008007,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_707886"
+  },
+  {
+   "id": "India_747992_u00",
+   "area": "india",
+   "lat": 26.0612,
+   "lon": 92.87861,
+   "W": [
+    0.354482,
+    0.645518
+   ],
+   "f": [
+    0.231298,
+    0.807427
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_747992"
+  },
+  {
+   "id": "India_747992_u01",
+   "area": "india",
+   "lat": 26.0612,
+   "lon": 92.89011,
+   "W": [
+    0.664551,
+    0.335449
+   ],
+   "f": [
+    0.274427,
+    0.6959
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_747992"
+  },
+  {
+   "id": "India_747992_u10",
+   "area": "india",
+   "lat": 26.04971,
+   "lon": 92.87861,
+   "W": [
+    0.528271,
+    0.471729
+   ],
+   "f": [
+    0.255435,
+    0.736164
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_747992"
+  },
+  {
+   "id": "India_747992_u11",
+   "area": "india",
+   "lat": 26.04971,
+   "lon": 92.89011,
+   "W": [
+    0.86613,
+    0.13387
+   ],
+   "f": [
+    0.120544,
+    0.713454
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_747992"
+  },
+  {
+   "id": "India_804466_u00",
+   "area": "india",
+   "lat": 26.1072,
+   "lon": 92.83262,
+   "W": [
+    0.988716,
+    0.011284
+   ],
+   "f": [
+    0.08198,
+    0.565867
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_804466"
+  },
+  {
+   "id": "India_804466_u01",
+   "area": "india",
+   "lat": 26.1072,
+   "lon": 92.84412,
+   "W": [
+    0.995632,
+    0.004368
+   ],
+   "f": [
+    0.082769,
+    0.511
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_804466"
+  },
+  {
+   "id": "India_804466_u10",
+   "area": "india",
+   "lat": 26.0957,
+   "lon": 92.83262,
+   "W": [
+    0.990487,
+    0.009513
+   ],
+   "f": [
+    0.128041,
+    0.520471
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_804466"
+  },
+  {
+   "id": "India_804466_u11",
+   "area": "india",
+   "lat": 26.0957,
+   "lon": 92.84412,
+   "W": [
+    0.963735,
+    0.036265
+   ],
+   "f": [
+    0.17667,
+    0.570897
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_804466"
+  },
+  {
+   "id": "India_900498_u10",
+   "area": "india",
+   "lat": 26.73961,
+   "lon": 93.75249,
+   "W": [
+    0.776604,
+    0.223396
+   ],
+   "f": [
+    0.091343,
+    0.821818
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_900498"
+  },
+  {
+   "id": "India_900498_u11",
+   "area": "india",
+   "lat": 26.73961,
+   "lon": 93.76399,
+   "W": [
+    0.992466,
+    0.007534
+   ],
+   "f": [
+    0.029676,
+    0.890909
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_900498"
+  },
+  {
+   "id": "India_91379_u00",
+   "area": "india",
+   "lat": 26.0612,
+   "lon": 92.78663,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.072261,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_91379"
+  },
+  {
+   "id": "India_91379_u01",
+   "area": "india",
+   "lat": 26.0612,
+   "lon": 92.79812,
+   "W": [
+    0.918649,
+    0.081351
+   ],
+   "f": [
+    0.039888,
+    0.717223
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_91379"
+  },
+  {
+   "id": "India_91379_u10",
+   "area": "india",
+   "lat": 26.04971,
+   "lon": 92.78663,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.038536,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_91379"
+  },
+  {
+   "id": "India_91379_u11",
+   "area": "india",
+   "lat": 26.04971,
+   "lon": 92.79812,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.053634,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_91379"
+  },
+  {
+   "id": "India_943439_u10",
+   "area": "india",
+   "lat": 26.60163,
+   "lon": 93.33855,
+   "W": [
+    0.841584,
+    0.158416
+   ],
+   "f": [
+    0.060981,
+    0.79792
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_943439"
+  },
+  {
+   "id": "India_943439_u11",
+   "area": "india",
+   "lat": 26.60163,
+   "lon": 93.35005,
+   "W": [
+    0.858744,
+    0.141256
+   ],
+   "f": [
+    0.102203,
+    0.726337
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_943439"
+  },
+  {
+   "id": "India_952728_u00",
+   "area": "india",
+   "lat": 26.88909,
+   "lon": 93.79849,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.053776,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_952728"
+  },
+  {
+   "id": "India_952728_u01",
+   "area": "india",
+   "lat": 26.88909,
+   "lon": 93.80999,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.033554,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_952728"
+  },
+  {
+   "id": "India_952728_u10",
+   "area": "india",
+   "lat": 26.87759,
+   "lon": 93.79849,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.050442,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_952728"
+  },
+  {
+   "id": "India_952728_u11",
+   "area": "india",
+   "lat": 26.87759,
+   "lon": 93.80999,
+   "W": [
+    1.0,
+    0.0
+   ],
+   "f": [
+    0.031364,
+    0.0
+   ],
+   "evidence": "Sentinel-1, Sen1Floods11 chip India_952728"
+  }
+ ],
+ "routes": [
+  {
+   "officer": "Officer 1",
+   "minutes": 234,
+   "stops": [
+    {
+     "unit_id": "G0301",
+     "dry": 11,
+     "flooded": 1
+    },
+    {
+     "unit_id": "G0300",
+     "dry": 6,
+     "flooded": 6
+    },
+    {
+     "unit_id": "G0000",
+     "dry": 6,
+     "flooded": 6
+    },
+    {
+     "unit_id": "G0201",
+     "dry": 12,
+     "flooded": 0
+    },
+    {
+     "unit_id": "G0202",
+     "dry": 6,
+     "flooded": 6
+    },
+    {
+     "unit_id": "G0102",
+     "dry": 6,
+     "flooded": 6
+    },
+    {
+     "unit_id": "G0001",
+     "dry": 6,
+     "flooded": 6
+    },
+    {
+     "unit_id": "G0103",
+     "dry": 6,
+     "flooded": 6
+    }
+   ]
+  },
+  {
+   "officer": "Officer 2",
+   "minutes": 210,
+   "stops": [
+    {
+     "unit_id": "G0303",
+     "dry": 11,
+     "flooded": 1
+    },
+    {
+     "unit_id": "G0203",
+     "dry": 11,
+     "flooded": 1
+    },
+    {
+     "unit_id": "G0003",
+     "dry": 12,
+     "flooded": 0
+    },
+    {
+     "unit_id": "G0101",
+     "dry": 12,
+     "flooded": 0
+    },
+    {
+     "unit_id": "G0100",
+     "dry": 12,
+     "flooded": 0
+    },
+    {
+     "unit_id": "G0200",
+     "dry": 12,
+     "flooded": 0
+    },
+    {
+     "unit_id": "G0302",
+     "dry": 10,
+     "flooded": 2
+    }
+   ]
+  },
+  {
+   "officer": "Officer 3",
+   "minutes": 232,
+   "stops": [
+    {
+     "unit_id": "G0002",
+     "dry": 10,
+     "flooded": 2
+    },
+    {
+     "unit_id": "G0005",
+     "dry": 8,
+     "flooded": 4
+    },
+    {
+     "unit_id": "G0004",
+     "dry": 9,
+     "flooded": 3
+    },
+    {
+     "unit_id": "G0402",
+     "dry": 8,
+     "flooded": 4
+    },
+    {
+     "unit_id": "G0403",
+     "dry": 9,
+     "flooded": 3
+    }
+   ]
+  }
+ ]
+}
