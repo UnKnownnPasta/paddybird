@@ -39,4 +39,4 @@ Not applicable: a conceptual review and model, not an experiment.
 - Treat calibration and resolution as product goals: the evidence card should help an official tell a reliable answer (clear SAR water contrast, recent scene) from a weak one (wind-roughened water, old scene, heavy cloud), not just show one global confidence number.
 - Show process as well as performance: a one-line "how this was measured" (instrument name, threshold, scene date) on every card supports the process basis of trust.
 - Make trust specific to each instrument: separate confidence for flood extent versus land-cover labels, since users should not generalise trust from one to the other.
-- Expect trust to crash after a visible mistake in a flood season; abstaining with a clear reason is better than a confident wrong number.
+- Expect trust to crash after a visible mistake in a flood season; a call shown with low confidence and a clear reason is better than a confident wrong number.

@@ -45,5 +45,5 @@ The abstract reports top-tier results across downstream tasks and good transfer 
 ## What it means for Paddybird
 - If we add one learned backbone for experiments, DOFA is attractive because the same weights accept Sentinel-1 VV/VH and Sentinel-2 bands; this keeps the GPU pipeline simple.
 - Always pass the true band wavelengths from STAC metadata, and log them in the evidence card, so runs are reproducible.
-- Use DOFA features only for cross-checks and abstention signals; deterministic instruments still produce every reported number.
+- Use DOFA features only for cross-checks and confidence signals; deterministic instruments still produce every reported number.
 - Compare against CROMA (entry 055) on a small Indian flood set before choosing; prefer whichever is better calibrated after temperature scaling, not whichever scores higher raw.

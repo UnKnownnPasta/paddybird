@@ -42,5 +42,5 @@ A dataset of co-registered Sentinel-1 and Sentinel-2 time series, plus two basel
 
 ## What it means for Paddybird
 - Before reaching for reconstruction, Paddybird should exploit the time series: search several Sentinel-2 dates in the window and composite only s2cloudless-clear pixels, naming each contributing scene ID.
-- When cloud fraction in the region mask is very high (the >90% regime where even the best models degrade), route the question to SAR instruments or abstain, never to a reconstructed optical image.
+- When cloud fraction in the region mask is very high (the >90% regime where even the best models degrade), route the question to SAR instruments, never to a reconstructed optical image.
 - If we ever test optical gap filling for NDVI difference, SEN12MS-CR-TS is the benchmark, and we should report error stratified by cloud fraction, as this paper does.

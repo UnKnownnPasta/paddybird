@@ -36,7 +36,7 @@ Europe only, so climates, crops and settlement patterns differ sharply from Indi
 
 ## What it means for Paddybird
 - Use BigEarthNet-pretrained S1/S2 encoders (Hugging Face BIFOLD models) as a CPU-friendly multispectral classifier alongside RemoteCLIP, which only sees RGB.
-- Adopt the 19-class idea: only expose land-cover labels that are separable at 10 m in one acquisition, and abstain on the rest.
+- Adopt the 19-class idea: only expose land-cover labels that are separable at 10 m in one acquisition, and leave the rest out of scope.
 - Expect a domain gap over Indian paddy, plantations and informal settlements; measure it on a small Indian labelled set before trusting confidence.
 - Reuse the cloud and snow flagging step in the STAC pipeline so scenes are filtered before any answer.
 - Multi-label output maps well to "what is in this area" queries, with per-label calibrated scores.

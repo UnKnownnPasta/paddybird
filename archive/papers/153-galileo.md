@@ -39,4 +39,4 @@ Eleven benchmarks spanning satellite images and pixel time series (names not re-
 - **Adopt for evaluation as the learned second opinion** on flood and crop questions, since it takes SAR and weather together and works when some inputs are missing (cloudy optical).
 - Run it offline on a sample of calibration tiles (Sen1Floods11, Kuro Siwo) and compare against the Otsu SAR mask; use agreement only to adjust or veto confidence, never to produce the headline area.
 - Check model size against the CPU budget before promising it on a district server; a smaller variant may be needed.
-- Novelty: the strongest technical overlap in this batch with Paddybird's beachhead, but it is a representation model with no question interface, receipt or abstention, so it does not threaten the answer-card claim.
+- Novelty: the strongest technical overlap in this batch with Paddybird's beachhead, but it is a representation model with no question interface or receipt, so it does not threaten the answer-card claim.

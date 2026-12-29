@@ -41,7 +41,7 @@ Per the abstract, average gains over prior state of the art: classification 1.8%
 - Features need a probe or fine-tune; outputs are not calibrated.
 
 ## What it means for Paddybird
-- Strongest open choice for a learned SAR plus optical second opinion: a linear probe on CROMA features for water or not-water can be compared with the SAR Otsu mask, and large disagreement can trigger abstention.
+- Strongest open choice for a learned SAR plus optical second opinion: a linear probe on CROMA features for water or not-water can be compared with the SAR Otsu mask, and large disagreement can lower confidence.
 - Run CROMA-Base only on the AOI chip, not the whole scene, to keep CPU time acceptable; record chip size and model version in the card.
 - Expect fusion to help when Sentinel-2 is partly cloudy, but use only Sentinel-1 for cloudy monsoon scenes and say so in the explanation.
 - MIT licence makes it safe to bundle; it is a better fit than SkySense (entry 053) for a public demo.

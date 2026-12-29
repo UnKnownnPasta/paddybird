@@ -33,7 +33,7 @@ Coverage is marginal (on average over inputs), not conditional on each input or 
 
 ## What it means for Paddybird
 - Use conformal sets for Paddybird's categorical answers (land-cover class, crop type, "flooded, not flooded, uncertain"): presenting "built-up or bare soil, 90% coverage" is more honest than one overconfident label.
-- Map set size to abstention: if the conformal set at the chosen level contains contradictory answers (both flooded and not flooded), abstain and tell the user what extra evidence (a later SAR pass, a cloud-free optical scene) would help.
+- Map set size to confidence: if the conformal set at the chosen level contains contradictory answers (both flooded and not flooded), report a `P_u` near 0.5 and tell the user what extra evidence (a later SAR pass, a cloud-free optical scene) would help.
 - Calibrate per region and season, and check coverage per district group, because marginal coverage can hide failures in exactly the under-represented Indian areas Paddybird targets.
 - The official code is small and model-agnostic, so it can wrap RemoteCLIP zero-shot logits on CPU with negligible overhead.
 

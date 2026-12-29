@@ -39,4 +39,4 @@ Unpublished at verification time (no venue found). RGB optical only, low 336 px 
 - Useful trick: a VLM can return a region as a short run-length string with no extra decoder. If Paddybird ever lets the VLM select a sub-region from a user phrase ("the area near the river"), this is a cheap, CPU-feasible output format.
 - Avoid treating that region as measurement. Even with SAM refinement, mask mIoU is about 60; Paddybird's flood extent must come from SAR thresholding, with the VLM only choosing which instrument mask to show.
 - Borrow the box consistency score idea for Paddybird tests: check that different representations of the same answer (mask, area in hectares, bounding district) agree, and lower confidence when they do not.
-- GeoGround does not measure, date, cite scenes or abstain, so it does not challenge Paddybird's evidence-card claim.
+- GeoGround does not measure, date or cite scenes, so it does not challenge Paddybird's evidence-card claim.

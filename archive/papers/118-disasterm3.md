@@ -43,6 +43,6 @@ Disaster response needs fast answers from pre and post event imagery, but disast
 
 ## What it means for Paddybird
 - Cite this as the main external evidence for Paddybird's thesis: VLMs cannot be trusted to produce disaster numbers, especially counts and especially from SAR.
-- Adopt the plus or minus 20% and 40% idea for Paddybird's own eval: score flooded-area answers by relative error bands against NRSC or Sen1Floods11 style references, and log abstentions separately.
+- Adopt the plus or minus 20% and 40% idea for Paddybird's own eval: score flooded-area answers by relative error bands against NRSC or Sen1Floods11 style references.
 - The authors' wish list (Sentinel-1 VV+VH, 10 m scale) is exactly Paddybird's data layer, so Paddybird can position itself as filling that gap for Indian floods with measured, receipt-backed answers.
 - Keep the report-writing role for the VLM, fed with instrument outputs, mirroring DisasterM3's report task but grounded in Paddybird's evidence card.

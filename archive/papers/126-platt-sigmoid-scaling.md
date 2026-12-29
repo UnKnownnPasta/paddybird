@@ -38,7 +38,7 @@ Benchmarked on several standard classification datasets of the period; the exact
 - Assumes calibration data come from the same distribution as deployment data; under shift the fit degrades (entry 132).
 
 ## What it means for Paddybird
-- Paddybird's instruments emit scores, not probabilities: the distance of a pixel's VV backscatter below a flood threshold, or the size of an NDVI drop. A per-tile Platt fit on labelled tiles (for example Sen1Floods11) turns that score into the probability that feeds the 0.60 abstention rule.
+- Paddybird's instruments emit scores, not probabilities: the distance of a pixel's VV backscatter below a flood threshold, or the size of an NDVI drop. A per-tile Platt fit on labelled tiles (for example Sen1Floods11) turns that score into the probability that feeds the unit estimate and `P_u`.
 - Two parameters can be fitted from a small number of labelled Indian flood tiles, which matters when district-level labels are scarce.
 - Fit separately per instrument and sensor mode (S1 VV, S1 VH, S2 NDVI), and record the fitted A and B with the scene ID so a confidence on any answer card is reproducible.
 

@@ -46,7 +46,7 @@ Nine datasets covering 18 tasks. Planning accuracy is whether the first invoked 
 ## What it means for Paddybird
 - Adopt: task-type identification before retrieval is a simple, strong pattern for Paddybird's intent parser (flood extent, flood change, crop change), and supports keeping the question set closed. The ablation (9% to 91% multi-tool planning) is a citable number for that choice.
 - Avoid: RAG over free text documents is not needed for Paddybird's narrow scope and adds hallucination risk.
-- Beat: RS-Agent routes and executes but does not tie answers to scene IDs and dates, report calibrated confidence or abstain; Paddybird's claim remains open against this published system.
+- Beat: RS-Agent routes and executes but does not tie answers to scene IDs and dates or report calibrated confidence; Paddybird's claim remains open against this published system.
 
 ## Full-text check (2026-10-14)
 Ingredients (paper's own system as built and evaluated):

@@ -4,7 +4,7 @@ For every archive entry this script searches the full text for signals of the si
 ingredients of the Paddybird combination claim (NOVELTY.md section 5):
 
   C1 calibrated per-answer confidence
-  C2 threshold abstention with a next step
+  C2 threshold abstention with a next step (retired as a Paddybird claim, kept to find related work)
   C3 scene provenance or reproducible receipts
   C4 SAR-first or automatic sensor choice under cloud
   C5 CPU, edge or offline deployment

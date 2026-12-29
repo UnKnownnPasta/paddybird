@@ -38,6 +38,6 @@ The main output is a shared definition: an NRB product carries enough metadata (
 
 ## What it means for Paddybird
 - Use NRB as the quality checklist for Paddybird's gamma0 RTC inputs. The Planetary Computer sentinel-1-rtc items seen on 2026-10-06 expose only vv and vh COG assets, so layover and shadow must come from nodata or be derived; note this gap in the evidence card instead of assuming it.
-- Kittler-Illingworth water thresholding is badly fooled by radar shadow (dark like water). Mask shadow and layover before thresholding in hilly districts (Assam, Uttarakhand), and abstain when the masked fraction of the district is high.
+- Kittler-Illingworth water thresholding is badly fooled by radar shadow (dark like water). Mask shadow and layover before thresholding in hilly districts (Assam, Uttarakhand), and lower the confidence when the masked fraction of the district is high.
 - Record in the receipt: RTC provider, DEM name, orbit type (precise vs restituted), polarisation and ENL if present. These are the NRB fields that most affect comparability between the pre-flood and flood dates used by log-ratio change.
 - Only compare dates from the same relative orbit and RTC source, which NRB's comparability goal assumes.

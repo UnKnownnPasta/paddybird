@@ -40,7 +40,7 @@ Per the abstract: SmolVLM-256M uses under 1 GB of GPU memory at inference and ou
 
 ## What it means for Paddybird
 - Use SmolVLM-256M or 500M as the default CPU VLM candidate for parsing questions into instrument calls and turning instrument outputs into plain language; the 2.2B model is the upgrade when RAM allows.
-- Fine-tune with LoRA (entry 059), or QLoRA (entry 060) for 2.2B, on Paddybird question and evidence card pairs; train it to copy numbers verbatim from instrument JSON and to abstain when confidence is below threshold.
+- Fine-tune with LoRA (entry 059), or QLoRA (entry 060) for 2.2B, on Paddybird question and evidence card pairs; train it to copy numbers verbatim from instrument JSON and to state the confidence that comes with them.
 - Add a guard that rejects any number in the VLM's explanation that is not present in the instrument output; small models make this check essential.
 - Measure CPU latency and RAM ourselves (with and without 4-bit quantization, entry 061) and publish them, since the paper's figures are GPU-based.
 - Keep the image path optional: the VLM rarely needs to see pixels, since the instruments already did the measurement.

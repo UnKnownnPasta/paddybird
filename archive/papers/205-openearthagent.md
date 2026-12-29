@@ -51,8 +51,8 @@ EO agents (ThinkGeo, entry 92; Earth-Agent, entry 94) plan tool chains but mis-o
 ## What it means for Paddybird
 - Adopt: the single executable tool schema plus a cache of intermediate layers is a good pattern for Paddybird's receipt: store the STAC item IDs, the threshold, the mask hash and the computed numbers so the answer replays exactly.
 - Adopt: validate each answer path by re-execution in CI, as they do for training data.
-- Beat: Paddybird's fixed instrument chain avoids the tool-ordering errors that dominate their failure analysis, and adds calibrated confidence and abstention, which they lack.
-- Novelty: weakens the claim a little. Replayable, tool-grounded NDVI and index-change answers from a small open agent (ECCV 2026) mean "re-runnable receipt" and "index-change instruments" are not new alone. It has no calibrated confidence, abstention, scene-level provenance, SAR fallback or non-expert Indian delivery, so the combination claim stands.
+- Beat: Paddybird's fixed instrument chain avoids the tool-ordering errors that dominate their failure analysis, and adds calibrated confidence, which they lack.
+- Novelty: weakens the claim a little. Replayable, tool-grounded NDVI and index-change answers from a small open agent (ECCV 2026) mean "re-runnable receipt" and "index-change instruments" are not new alone. It has no calibrated confidence, scene-level provenance, SAR fallback or non-expert Indian delivery, so the combination claim stands.
 
 ## Full-text check (2026-10-14)
 Ingredients (paper's own system as built and evaluated):

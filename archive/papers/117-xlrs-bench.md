@@ -43,5 +43,5 @@ RS benchmarks for multimodal LLMs use small crops, while real RS scenes are thou
 
 ## What it means for Paddybird
 - Strong evidence for Paddybird's tile-by-tile instrument design: whole-scene VLM reading collapses on large images, and a Sentinel-1 district mosaic is exactly that scale.
-- Never let a VLM answer "how many" or "where exactly": the change-counting sub-task shows near-chance performance, so Paddybird's change answers should come from the log-ratio instrument with a confidence and abstention.
+- Never let a VLM answer "how many" or "where exactly": the change-counting sub-task shows near-chance performance, so Paddybird's change answers should come from the log-ratio instrument with a stated confidence.
 - If Paddybird adds a VLM explanation step, feed it the instrument outputs and a small crop, not the full scene, and keep its text out of the number on the evidence card.

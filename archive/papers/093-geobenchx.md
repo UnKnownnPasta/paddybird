@@ -11,7 +11,7 @@ era: recent
 tags: [benchmark, tool-calling, unsolvable-tasks, rejection, llm-as-judge, gis, abstention]
 read_depth: "full"
 verified: "2026-10-05 via https://export.arxiv.org/api/query?id_list=2503.18129 and https://arxiv.org/html/2503.18129 (v2, October 2025, workshop header on the paper); 2026-10-14 full-text read via curl of https://arxiv.org/html/2503.18129 (v2, 22 October 2025) converted to text (sections read: 1 to 8, Tables 1 to 8, Appendix A prompts, Appendix B tool list)"
-takeaway: "Only geo-agent benchmark here that scores refusal on deliberately unsolvable tasks (79 of 202); models trade answering for refusing (o4-mini rejects 90% correctly but solves 51%, Claude Sonnet 4 solves 55% but rejects 17%), which supports Paddybird's explicit, model-independent abstention and gives a test design to copy"
+takeaway: "Only geo-agent benchmark here that scores refusal on deliberately unsolvable tasks (79 of 202); models trade answering for refusing (o4-mini rejects 90% correctly but solves 51%, Claude Sonnet 4 solves 55% but rejects 17%), which supports keeping Paddybird's confidence outside the language model and gives a test design for out-of-scope questions"
 ---
 
 # GeoBenchX: Benchmarking LLMs in Agent Solving Multistep Geospatial Tasks
@@ -49,7 +49,7 @@ GIS practitioners (the authors are at the World Bank and JP Morgan Chase) want t
 
 ## What it means for Paddybird
 - Copy the design: include deliberately unanswerable questions (outside India, no Sentinel-1 pass in the window, crop question in a non-crop district) and report rejection accuracy next to answer accuracy.
-- The trade-off result supports moving abstention out of the LLM: Paddybird abstains on calibrated instrument confidence, so the decision does not depend on a model's disposition to please.
+- The trade-off result supports keeping confidence out of the LLM: Paddybird's `P_u` comes from the calibrated map and the field checks, so it does not depend on a model's disposition to please.
 - Its error type "solving with partial data instead of rejecting" is exactly the failure Paddybird's coverage check should catch.
 - Note the gap Paddybird addresses: GeoBenchX checks whether the plan was right but not whether the number was right, nor whether a rejection explains itself. Paddybird's receipts let us verify both.
 

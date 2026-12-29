@@ -42,4 +42,4 @@ A roughly 480M-parameter "Space Time Precision" encoder ingests many gridded sou
 - Adopt (optional): use the annual embeddings as an offline baseline or a sanity check for our CLIP zero-shot land-cover instrument in pilot districts, and as a prior for "is this pixel normally water or cropland".
 - Avoid: making any Paddybird number depend on these embeddings. They are annual and opaque, which breaks our rule that every number traces to dated scenes and a transparent method.
 - Beat: event-specific answers. Paddybird measures this week's flood from this week's Sentinel-1 pass with scene IDs; AlphaEarth tells you what a pixel looked like across a year.
-- Keep the instrument-first story: AlphaEarth is a representation, Paddybird is an auditable measurement with a receipt and an abstain option.
+- Keep the instrument-first story: AlphaEarth is a representation, Paddybird is an auditable measurement with a receipt and a stated confidence.

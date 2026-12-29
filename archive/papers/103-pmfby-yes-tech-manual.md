@@ -36,4 +36,4 @@ The manual is procedural: it sets inputs, roles and weights, but reports no accu
 ## What it means for Paddybird
 - Adopt the Insurance Unit (often Gram Panchayat) as a supported spatial unit for agriculture questions, alongside districts.
 - Paddybird's Sentinel-1 crop and flood masks are exactly the kind of input YES-TECH names; an evidence card that reports the mask, scene dates and a validation score against CCE data speaks the agriculture officer's language.
-- Avoid presenting a yield number: Paddybird should stay with measurable quantities (sown or flooded area, NDVI change) and abstain on yield unless a validated model is plugged in.
+- Avoid presenting a yield number: Paddybird should stay with measurable quantities (sown or flooded area, NDVI change) and keep yield out of scope unless a validated model is plugged in.

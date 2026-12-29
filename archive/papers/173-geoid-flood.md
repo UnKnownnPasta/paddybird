@@ -41,5 +41,5 @@ Encoders compared include TerraMind (T, S, B, L), other foundation models and Im
 ## What it means for Paddybird
 - Adopt: use the test split and the post-January-2026 held-out set to score Paddybird's SAR threshold instrument and to fit its calibration on events it has never seen; report flooded-water IoU separately from permanent water, as this benchmark does.
 - Adopt: GRD is enough; the small RTC advantage was not found, which supports Paddybird's CPU-friendly preprocessing choices, though terrain-heavy Indian districts still need checking.
-- Beat: add the missing classical baseline (split-based thresholding) and an abstention-aware metric (accuracy at a given coverage), which this benchmark does not provide.
+- Beat: add the missing classical baseline (split-based thresholding) and a confidence-aware metric (Brier score or ECE), which this benchmark does not provide.
 - Gap: assemble a small Indian subset (Assam, Bihar, Kerala) because the benchmark's coverage of South Asia is thin.

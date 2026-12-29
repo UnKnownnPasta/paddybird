@@ -38,5 +38,5 @@ Classification and regression benchmarks, out-of-distribution tests (examples fr
 
 ## What it means for Paddybird
 - Paddybird's numbers come from classical instruments, not networks, but the ensemble idea transfers: compute flooded area with a small set of reasonable variants (Otsu and Kittler-Illingworth thresholds, VV and VH, two speckle filter sizes) and treat their spread as epistemic uncertainty.
-- When the variants disagree strongly on a tile's flooded area, lower the confidence or abstain; when they agree, the reported range can be tight.
+- When the variants disagree strongly on a tile's flooded area, lower the confidence; when they agree, the reported range can be tight.
 - Report the area as a range across variants, not a single number, alongside the scene ID and date.

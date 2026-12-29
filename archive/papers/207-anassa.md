@@ -41,8 +41,8 @@ Agentic GIS systems connect LLM reasoning to geospatial tools, but reasoning, ex
 - Not specific to satellite imagery; EO is one data source among many, and the language gateway assumes large hosted models (GPT, Claude, Gemini are named as examples).
 
 ## What it means for Paddybird
-- Adopt: the outcome states are a good vocabulary for Paddybird's answer card. Mapping Paddybird's outputs to answered, answered-with-low-confidence (below display threshold but above abstain), insufficient evidence (no usable scene), and conflicting evidence (optical and SAR disagree) would make abstentions more informative to a district official.
-- Adopt: data staleness as an explicit check; Paddybird should state the age of the newest usable scene in every answer and abstain when it exceeds the question's window.
+- Adopt: the outcome states are a good vocabulary for Paddybird's answer card. Tagging Paddybird's calls as normal, low-confidence, based on an old scene (no usable recent pass) or conflicting (optical and SAR disagree) would make weak calls more informative to a district official, who still gets a call every time.
+- Adopt: data staleness as an explicit check; Paddybird should state the age of the newest usable scene in every answer and lower the confidence when it exceeds the question's window.
 - Adopt: run-to-run output agreement as a reported metric for receipts.
 - Novelty: weakens the claim only on paper. It shows that provenance, uncertainty and insufficient-evidence outcomes are already proposed as design goals for geospatial agents, so Paddybird should not present the idea of combining them as new. Because ANASSA has no implementation or evaluation, Paddybird's novelty shifts to being a working, measured system with calibrated confidence on real Sentinel scenes; Paddybird should cite it as a design-level precursor.
 

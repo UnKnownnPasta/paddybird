@@ -11,7 +11,7 @@ era: recent
 tags: [vlm, sentinel-1, sentinel-2, sar, multispectral, multi-temporal, change-detection, internvl2, small-model]
 read_depth: "full"
 verified: "2026-10-04 via https://arxiv.org/abs/2412.15190 and https://github.com/hiyamdebary/EarthDial; 2026-10-14 full-text read via curl of https://arxiv.org/html/2412.15190 (v2, 7 April 2025) converted to plain text (sections read: abstract, 1 to 7, Tables 1 to 13, Appendix A and B including Table A.1, A.2 and failure-case Fig. A.4; keyword grep for calibration, abstention, provenance, SAR, cloud, CPU and plain-language terms); 2026-10-29 second full-text read from the PDF (see the 2026-10-29 section below)"
-takeaway: "Closest prior VLM (4B, open weights, Sentinel-1 VH plus S2 plus bi-temporal change); top LoRA base candidate, and Paddybird must beat it on provenance, calibration, abstention and automatic sensor choice, none of which it has"
+takeaway: "Closest prior VLM (4B, open weights, Sentinel-1 VH plus S2 plus bi-temporal change); top LoRA base candidate, and Paddybird must beat it on provenance, calibration and automatic sensor choice, none of which it has"
 ---
 
 # EarthDial: Turning Multi-sensory Earth Observations to Interactive Dialogues
@@ -43,7 +43,7 @@ Failure cases (Fig. A.4, Appendix B.1): ambiguous referring prompts among many s
 - This is the closest prior VLM to Paddybird's scope (Sentinel-1 plus Sentinel-2, change detection, disaster use): position Paddybird against it explicitly and cite it.
 - Strong candidate base for our LoRA fine-tune: open weights, 4B size, already seen Sentinel-1 VH tokens; test a quantized build on our CPU target before committing, and note its own LoRA ablation lost accuracy.
 - Adopt its idea of sensor-specific input tokens so the model knows whether it is reading VH SAR or optical bands.
-- Beat it on trust, not accuracy: add scene ID, date, region mask, calibrated confidence, abstention and automatic SAR fallback, none of which it provides.
+- Beat it on trust, not accuracy: add scene ID, date, region mask, calibrated confidence and automatic SAR fallback, none of which it provides.
 - Its disaster-assessment and change pairs are a useful seed set for flood and crop-damage queries; verify license and Indian coverage.
 
 ## Full-text check (2026-10-14)

@@ -41,4 +41,4 @@ Survey of 172 app users; online experiment with several hundred participants aft
 ## What it means for Paddybird
 - Show the headline number's uncertainty as a small discrete set, for example a 20-dot strip for "flooded area between X and Y km2" or "17 of 20 similar past cases were correct", rather than a smooth curve or only a percent.
 - Keep dot counts low enough to count on a low-end Android phone screen; test 10 or 20 dots with field officers.
-- Phrase confidence as a frequency in the card text (for example "in about 4 of 5 comparable checks") to match how non-experts reason, and keep the abstention state when the dots would spread too widely to be useful.
+- Phrase confidence as a frequency in the card text (for example "in about 4 of 5 comparable checks") to match how non-experts reason, and show the wide spread as it is when the evidence is weak.

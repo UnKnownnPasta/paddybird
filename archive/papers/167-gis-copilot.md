@@ -11,7 +11,7 @@ era: recent
 tags: [gis-agent, qgis, code-generation, autonomous-gis, non-experts, natural-language-interface, tool-documentation, gpt-4o]
 read_depth: "full"
 verified: "2026-10-07 via curl to https://export.arxiv.org/api/query?id_list=2411.03205 (title, authors, abstract) and api.crossref.org (journal, volume, issue, article number, 2025-04-28 date); 2026-10-14 full-text read via arXiv PDF (arxiv.org/pdf/2411.03205, v4 of 22 Nov 2024, 65 pages) with pdftotext -layout (sections read: abstract, 1-7 incl. framework, workflow, case studies, Table 1 evaluation, failure analysis, discussion, limitations; appendices 1-2 tool documentation samples, skimmed appendices 3-5 test-case tables). The journal version of record was not read and may differ."
-takeaway: "A GPT-driven agent inside QGIS that writes and runs PyQGIS code from plain-language requests; on 110 author-built tasks it succeeds within three attempts on 92% of basic, 83% of intermediate and 75% of advanced tasks, failing mainly on parameters, field names and missing reprojection, and it offers no calibrated confidence, abstention or provenance card, which is the gap Paddybird fills"
+takeaway: "A GPT-driven agent inside QGIS that writes and runs PyQGIS code from plain-language requests; on 110 author-built tasks it succeeds within three attempts on 92% of basic, 83% of intermediate and 75% of advanced tasks, failing mainly on parameters, field names and missing reprojection, and it offers no calibrated confidence or provenance card, which is the gap Paddybird fills"
 ---
 
 # Akinboyewa et al. 2025, GIS Copilot
@@ -42,7 +42,7 @@ Generative AI could make spatial analysis accessible, but earlier LLM-GIS system
 - Evaluation is a curated, author-judged task set, not field use.
 
 ## What it means for Paddybird
-- **Closest prior art for the 'non-expert asks in plain language' framing**, so Paddybird must state the difference: GIS Copilot helps a user drive a GIS and expects them to check code; Paddybird hands a non-GIS official a measured answer with scene IDs, a mask, calibrated confidence and an abstain path.
+- **Closest prior art for the 'non-expert asks in plain language' framing**, so Paddybird must state the difference: GIS Copilot helps a user drive a GIS and expects them to check code; Paddybird hands a non-GIS official a measured answer with scene IDs, a mask and a calibrated confidence.
 - Its own failure list (silent reprojection and unit errors that non-experts cannot see) is a direct argument for fixed, tested instruments instead of free code generation; this echoes GeoGPT (entry 090) and Earth-Agent (entry 094).
 - **Adopt** its tool-documentation-in-prompt pattern for Paddybird's parser, limited to describing which instruments exist and what they cannot answer.
 - Offer a QGIS export of Paddybird's mask and receipt so GIS staff can inspect cards in the tool they already use.

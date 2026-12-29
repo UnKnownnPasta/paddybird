@@ -40,7 +40,7 @@ Train the big "teacher" (or ensemble) normally, then train a small "student" to 
 
 ## What it means for Paddybird
 - Adopt distillation as the main route if the zero-shot CLIP land-cover instrument is too slow on CPU: distil a large CLIP image encoder into a small student on Indian Sentinel-2 chips, keeping the same class prompts as targets.
-- Re-check calibration after any distillation or quantization step: the student's confidence feeds the evidence card and the abstention threshold, so we must refit temperature scaling on held-out data rather than trust the teacher's calibration.
+- Re-check calibration after any distillation or quantization step: the student's confidence feeds the evidence card, so we must refit temperature scaling on held-out data rather than trust the teacher's calibration.
 - Use soft targets from the teacher on unlabelled Indian scenes as cheap supervision; the 3% data result suggests this helps when labelled data is scarce.
 - Keep distillation away from the deterministic instruments (Otsu water, log-ratio, NDVI difference): those are already cheap and must stay exact and auditable.
 - Record in the receipt which model variant (teacher or distilled student, plus version) produced a land-cover label.

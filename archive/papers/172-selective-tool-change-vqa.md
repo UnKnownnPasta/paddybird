@@ -11,7 +11,7 @@ era: upcoming
 tags: [change-vqa, tool-use, deterministic-tools, lora, qwen3.5-4b, cdvqa, semantic-change-detection, evidence-conditioned-answering]
 verified: "2026-10-07 via curl to https://export.arxiv.org/api/query (title, authors, date, abstract) and curl to https://arxiv.org/html/2609.14523v1 (full text including Tables I to IV); WebFetch permission request timed out; 2026-10-14 full-text read via curl of https://arxiv.org/html/2609.14523v1 converted to text (sections read: Abstract, I Introduction, II-A to II-C method, III-A benchmark construction with Tables I and II, III-B setup, III-C results with Table III, III-D predicted evidence with Table IV, IV Conclusion; the paper has no appendix)"
 read_depth: "full"
-takeaway: "Closest 2026 match to Paddybird's architecture: a LoRA-tuned 4B VLM that calls one deterministic change tool lifts measurement questions from about 50% to near 100% with ground-truth maps, but only to 63 to 66% with predicted maps, with no confidence or abstention, so instrument quality and calibrated refusal are where Paddybird must win"
+takeaway: "Closest 2026 match to Paddybird's architecture: a LoRA-tuned 4B VLM that calls one deterministic change tool lifts measurement questions from about 50% to near 100% with ground-truth maps, but only to 63 to 66% with predicted maps, with no confidence or abstention, so instrument quality and calibrated confidence are where Paddybird must win"
 ---
 
 # Bazi et al. 2026, selective tool use for change VQA
@@ -45,7 +45,7 @@ Tool-augmented CDVQA: 2,968 image pairs and 47,586 questions in eight families (
 
 ## What it means for Paddybird
 - Adopt: strong independent support for Paddybird's design (small LoRA VLM routes, deterministic tool measures). Cite the jump from about 50% to near 100% on measurement questions when evidence is exact.
-- Beat: the drop from reference to predicted maps shows that answer quality is capped by the instrument; Paddybird must report the instrument's own calibrated confidence and abstain when it is low, which this paper does not do.
+- Beat: the drop from reference to predicted maps shows that answer quality is capped by the instrument; Paddybird must report the instrument's own calibrated confidence with every call, which this paper does not do.
 - Adopt: let code, not the VLM, do comparisons and rankings of returned numbers (the F5 failure); Paddybird's explainer should only verbalise values already computed and stored in the evidence card.
 
 ## Full-text check (2026-10-14)

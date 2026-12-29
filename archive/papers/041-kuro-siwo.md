@@ -51,7 +51,7 @@ Deep learning for SAR flood mapping lacks large, carefully annotated, multi-temp
 - Copy its input design: at least two pre-event scenes from the same pass direction, which the paper's results favour over a single pre image.
 - Its three-class labels match what Paddybird must report: "newly flooded" must exclude permanent water.
 - Group any cross-validation by event, as the paper's event-held-out split does; random chip splits leak.
-- Because the paper does not list events, derive the event list from the released metadata before claiming South Asian coverage; abstain or lower confidence in flooded-vegetation and dense-urban areas.
+- Because the paper does not list events, derive the event list from the released metadata before claiming South Asian coverage; lower confidence in flooded-vegetation and dense-urban areas.
 
 ## Full-text check (2026-10-14)
 - Changed: added sample counts (67,490 labelled series, 202,470 samples; unlabelled 533,847 series), annotation protocol, triplet timing, same-pass constraint, preprocessing, the 10-event held-out test, CEMS disagreement figures, change-detection and SLC results, and dataset size. Corrected the licence (paper says MIT, README says CC BY). Corrected "Asia is underrepresented": Asia has fewer events but more samples than Europe, and the paper names only Sri Lanka and Nepal patches, not India. Confirmed best-model numbers (80.12 / 78.24 / 76.20, Table 2).

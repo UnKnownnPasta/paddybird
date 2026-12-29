@@ -39,5 +39,5 @@ Change detectors need many labelled image pairs, which are expensive and need ex
 
 ## What it means for Paddybird
 - Avoid for the beachhead: Paddybird's change instruments (SAR log-ratio, NDVI difference) are physically grounded and need no training data; Changen2 targets a different scale and task.
-- Adopt the idea later: synthetic "apply a known change to a real pre-image" pairs are a cheap way to stress-test Paddybird's change confidence and abstention, for example by pasting simulated water into a Sentinel-1 pre-image and checking the log-ratio instrument finds it.
+- Adopt the idea later: synthetic "apply a known change to a real pre-image" pairs are a cheap way to stress-test Paddybird's change confidence, for example by pasting simulated water into a Sentinel-1 pre-image and checking the log-ratio instrument finds it.
 - Compare with AnyChange (entry 144), the other zero-shot route, before investing in either.

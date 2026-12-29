@@ -45,5 +45,5 @@ Segmentation networks output one label per pixel with uncalibrated softmax score
 ## What it means for Paddybird
 - Adopt: for land-cover style questions (cropland, built-up, water), output per-pixel class sets calibrated with CRC and report area as a range: the lower end counts pixels whose set is only the target class, the upper end counts pixels whose set contains it.
 - Adopt: render the set-size heatmap as an optional "ambiguous pixels" layer on the evidence card, labelled with the alpha it was calibrated for.
-- Adopt: if the calibrated sets cover most classes over the region mask, abstain with a next step (for example, wait for a cloud-free Sentinel-2 pass or use the Sentinel-1 water product) instead of reporting a near-meaningless range.
+- Adopt: if the calibrated sets cover most classes over the region mask, give the call with low confidence and a next step (for example, wait for a cloud-free Sentinel-2 pass or use the Sentinel-1 water product) instead of only a near-meaningless range.
 - Watch: LoveDA is high-resolution aerial RGB; set sizes at 10 m Sentinel-2 resolution with mixed pixels will likely be larger and must be measured on Indian labels.

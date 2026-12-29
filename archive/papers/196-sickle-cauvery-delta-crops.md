@@ -42,5 +42,5 @@ Labelled crop datasets are plentiful in Europe and scarce in South Asia. Indian 
 
 ## What it means for Paddybird
 - Adopt: use SICKLE as a held-out Indian test set for crop-change answers (paddy present or absent, transplanting shift) on Sentinel-1 and Sentinel-2, and to fit the calibration map for crop confidence on Indian smallholder conditions.
-- Adopt: its plot-size statistics justify Paddybird reporting plot-level answers only above a minimum area and abstaining below it.
+- Adopt: its plot-size statistics justify Paddybird giving plot-level answers normal weight only above a minimum area and low weight below it.
 - Avoid: do not treat its labels as exact truth when measuring calibration; report results with that caveat.

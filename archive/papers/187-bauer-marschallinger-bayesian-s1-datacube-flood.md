@@ -39,5 +39,5 @@ Fixed or scene-wide thresholds fail where land is naturally dark in SAR (sand, t
 
 ## What it means for Paddybird
 - Adopt: replace or complement the scene-wide Otsu threshold with a per-pixel "is this darker than normal for this date" test using a few past Sentinel-1 passes from the same orbit. This turns flood extent into a change question and cuts false water from always-dark surfaces.
-- Adopt: report the posterior probability as Paddybird's per-pixel water confidence, and abstain in the no-sensitivity mask instead of calling it dry.
+- Adopt: report the posterior probability as Paddybird's per-pixel water confidence, and mark the no-sensitivity mask as low confidence instead of calling it dry with certainty.
 - Adopt: for India, read GFM's published ensemble flood extent and its exclusion mask as a cross-check before showing Paddybird's own map.

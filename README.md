@@ -13,7 +13,7 @@ The question the project asks: how many wrong unit calls does a flood map leave 
 | `docs/` | `LAYERS.md`, the proposal, the partial mini project report and its build sources |
 | `research/` | The calibration, threshold-allocation and routing simulations that came before the notebooks |
 | `archive/` | Notes on the ~225 papers we read, one file each |
-| `deck/why/` | The "why it matters" deck |
+| `deck/why/` | Historical: the earlier prototype's "why it matters" deck (see its README) |
 
 ## Run it
 

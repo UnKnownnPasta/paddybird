@@ -41,5 +41,5 @@ Five online studies with 731 participants in total, all using the maze task.
 ## What it means for Paddybird
 - Design evidence for verifiability, not persuasion: a before/after Sentinel-1 thumbnail pair with the flood mask outline lets a user check "is that really water" faster than reading a paragraph of VLM rationale.
 - Scene ID and date chips should be one tap away from the actual image, so checking is cheap.
-- Where checking is inherently hard (for example crop stress from subtle index changes), expect more overreliance and lean more on calibrated confidence and abstention.
+- Where checking is inherently hard (for example crop stress from subtle index changes), expect more overreliance and lean more on calibrated confidence and field checks.
 - Complements 136 (Buçinca): instead of forcing effort, lower the effort needed to verify.

@@ -10,7 +10,7 @@ category: trust-calibration
 era: historical
 tags: [aleatoric-uncertainty, epistemic-uncertainty, semantic-segmentation, per-pixel-uncertainty, bayesian-deep-learning, mc-dropout]
 verified: "2026-10-07 via arXiv API export.arxiv.org/api/query?id_list=1703.04977 (title, authors, first posted 2017-03-15, comment NIPS 2017, abstract); WebFetch was refused, curl used; summary based on the abstract plus standard knowledge, full text not fetched"
-takeaway: "Paddybird should separate uncertainty from the sensor (speckle, cloud, mixed pixels, which more data cannot fix) from uncertainty from the method (thresholds tuned elsewhere, which local labels can fix), and say which one caused an abstention"
+takeaway: "Paddybird should separate uncertainty from the sensor (speckle, cloud, mixed pixels, which more data cannot fix) from uncertainty from the method (thresholds tuned elsewhere, which local labels can fix), and say which one caused a low-confidence call"
 read_depth: "abstract (abstract page, metadata, README or official page only; some summaries partly from background knowledge (see verified)"
 ---
 
@@ -39,5 +39,5 @@ Semantic segmentation and depth regression benchmarks (the abstract does not nam
 ## What it means for Paddybird
 - Aleatoric sources for Paddybird are concrete: SAR speckle, wind-roughened water, radar shadow and layover in hills, Sentinel-2 cloud and haze in the monsoon, and mixed pixels at field edges. More training data will not remove these; only a better scene (another date, another sensor) will.
 - Epistemic sources: a threshold tuned on Bangladesh or Sen1Floods11 applied to a district it has never seen, or crop calendars that differ by state. Local labelled events reduce these.
-- The abstention message should name the dominant cause, for example "cloud cover over 40 percent of the tile, try the next Sentinel-1 pass" versus "method not validated for this region", because the official's next step differs.
+- The note on a low-confidence call should name the dominant cause, for example "cloud cover over 40 percent of the tile, try the next Sentinel-1 pass" versus "method not validated for this region", because the official's next step differs.
 - Per-pixel uncertainty maps, propagated to tile area, give the range on the flooded-hectares number.

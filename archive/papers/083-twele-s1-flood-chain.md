@@ -46,8 +46,8 @@ Two flood scenarios at the Greece-Turkey border, validated against reference dat
 
 ## What it means for Paddybird
 - Replace a scene-wide Otsu with a tile-selection step: compute stats on 200x200 px tiles (10 m pixels, so 2 km), keep tiles darker than the AOI mean whose child-mean spread passes the mean + 2 sigma rule, threshold only those, and average.
-- Report the number of qualifying tiles in the evidence card; if fewer than about 5 to 10 qualify, lower confidence or abstain rather than silently using a default threshold.
-- Sanity-bound the VV threshold: if Otsu returns a value above -15 dB, treat it as a failed split (likely no real water class) and abstain or fall back to a permanent-water percentile, flagged as a fallback.
+- Report the number of qualifying tiles in the evidence card; if fewer than about 5 to 10 qualify, lower the confidence and say that the default threshold was used.
+- Sanity-bound the VV threshold: if Otsu returns a value above -15 dB, treat it as a failed split (likely no real water class) and fall back to a permanent-water percentile, flagged as a fallback.
 - Add cheap post-filters before counting flooded area: slope above about 18 degrees and HAND-high terrain suppress water; drop blobs under about 8 to 10 px.
 - Default to VV, keep VH as a cross-check; note wind as a known failure mode in the explanation.
 

@@ -37,6 +37,6 @@ Per the abstract: LLaMA (commonsense reasoning), LLaVA (visual instruction tunin
 - Not specific to structured output; benefits on short JSON intent outputs are untested.
 
 ## What it means for Paddybird
-- The intent parser is a narrow task where plain LoRA may already be enough; run DoRA as one controlled ablation (same rank, data and seed) and keep it only if intent exact-match or abstention quality improves.
+- The intent parser is a narrow task where plain LoRA may already be enough; run DoRA as one controlled ablation (same rank, data and seed) and keep it only if intent exact-match improves.
 - Since the adapter merges, DoRA does not change the offline CPU serving path or the quantization step (entries 146, 061).
 - Its LLaVA results are the most relevant evidence because Paddybird adapts a VLM, not a text-only LLM.

@@ -44,5 +44,5 @@ Multimodal LLMs on remote sensing VQA often state things not in the image, mostl
 ## What it means for Paddybird
 - Avoid: the measured rates (about half of RS-VQA outputs hallucinate in some way) argue against letting any VLM produce Paddybird's flood or crop numbers; keep the VLM, if any, to phrasing and intent parsing.
 - Adopt: the factual vs logical split is a useful audit rubric for Paddybird's plain-language explanations; a logical error (for example blaming crop loss on a flood the mask does not show) should be checked separately from a wrong number.
-- Adopt: the entropy-based "focus test" is a neat analogue of Paddybird's abstention: if the evidence is too diffuse, fall back rather than zoom in on noise.
+- Adopt: the entropy-based "focus test" is a neat analogue for weak evidence: if the evidence is too diffuse, fall back rather than zoom in on noise.
 - Novelty: does not weaken the claim. It is a diagnosis and mitigation paper for optical VQA with no calibrated confidence, receipts or live data; it strengthens the motivation for Paddybird's instrument-first design.

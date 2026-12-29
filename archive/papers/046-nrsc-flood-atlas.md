@@ -38,6 +38,6 @@ A national flood-affected area layer and district/state statistics. We could not
 - Treat this as the authoritative Indian baseline and say so: when a user asks "does this area usually flood?", the card should point to the NRSC atlas or NDEM layer as the official reference and present our Sentinel-1 result as an independent, dated, re-runnable observation.
 - Adopt its exclusion logic (permanent water, river channel and salt pans removed before counting flood) so our numbers are comparable with official statistics.
 - Beat it on transparency and timeliness: publish the threshold, scene IDs and masks per answer, which the atlas does not, and serve event-time questions within hours of a Sentinel-1 overpass.
-- Use its stated blind spot (flash floods, peak missed between overpasses) as an explicit abstention rule: if no acquisition falls within a few days of the claimed date, say the event may have been missed rather than reporting "no flood".
+- Use its stated blind spot (flash floods, peak missed between overpasses) as an explicit caveat rule: if no acquisition falls within a few days of the claimed date, say the event may have been missed rather than reporting "no flood".
 </content>
 </invoke>

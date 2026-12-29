@@ -40,5 +40,5 @@ Online experiment on Amazon Mechanical Turk with 199 participants. Task: from a 
 ## What it means for Paddybird
 - Explanations alone (heatmaps, VLM rationales) should not be expected to stop officials over-trusting a wrong flood number; this agrees with Bansal (067) and Zhang (070) in this archive.
 - Consider an optional "estimate first" or "reveal answer" mode for high-stakes uses (relief allocation, published news figures), not for every query, given the user dislike finding.
-- The abstention state is itself a strong forcing function: when Paddybird says "not enough evidence", the user must think. Make sure it is used where confidence is truly low, not as decoration.
+- A low-confidence call can be a forcing function of its own: when Paddybird shows a probability near 0.5, the user has to think or send a field check. Make sure the display makes such calls easy to spot.
 - Watch for unequal benefit: busy field officers may skip effortful steps, so the default card must be safe even when read in a few seconds.

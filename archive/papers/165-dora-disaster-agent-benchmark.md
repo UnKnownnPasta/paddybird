@@ -42,4 +42,4 @@ Disaster response needs more than damage maps: responders combine sensors, roads
 - **Cite as evidence** that even frontier models choose the wrong sensor for disaster questions; Paddybird makes the optical versus SAR choice in code from cloud cover, never in the language model.
 - The finding that longer chains fail far more supports Paddybird's one-question, one-recipe design (with GeoLLM-Engine, entry 024).
 - **Adopt** its replayable gold-trajectory idea for Paddybird's own evaluation: each benchmark question stores the expected instrument call, which the receipt can be compared against exactly.
-- Possible external test: run Paddybird's flood subset against DORA's SAR flood tasks once the data are public, reporting abstentions separately.
+- Possible external test: run Paddybird's flood subset against DORA's SAR flood tasks once the data are public, reporting accuracy by stated confidence.

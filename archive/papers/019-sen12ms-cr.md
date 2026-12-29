@@ -10,7 +10,7 @@ category: sar-optical-fusion
 era: recent
 tags: [cloud-removal, sentinel-1, sentinel-2, sen12ms-cr, cyclegan, s2cloudless, gan, global, all-season]
 verified: "2026-10-04 via https://arxiv.org/abs/2009.07683, https://ar5iv.labs.arxiv.org/html/2009.07683 and https://patrickTUM.github.io/cloud_removal/"
-takeaway: "SEN12MS-CR is the monsoon cloud-gap test set; use cloud masks to choose between optical, SAR and abstaining, never present filled pixels as observed"
+takeaway: "SEN12MS-CR is the monsoon cloud-gap test set; use cloud masks to choose between optical and SAR, never present filled pixels as observed"
 read_depth: "partial (earlier run reached full text or tables through a summarising fetch tool, not re-read line by line)"
 ---
 
@@ -37,7 +37,7 @@ Output under thick cloud is a plausible reconstruction guided by SAR, not an obs
 
 ## What it means for Paddybird
 - SEN12MS-CR is the reference dataset for monsoon-season optical gaps; use it to test any cloud handling we add.
-- Use s2cloudless-style probability masks in the pipeline to decide per region whether to answer from optical, SAR or abstain.
+- Use s2cloudless-style probability masks in the pipeline to decide per region whether to answer from optical or SAR.
 - Never present GAN-filled pixels as observed evidence; mark reconstructed areas in the region mask and lower confidence there.
 - Prefer SAR-native answers (flood extent, change) over cloud-filled optical when cloud fraction is high.
 - Watch follow-up UnCRtainTS for per-pixel uncertainty, which fits Paddybird's calibration goal.

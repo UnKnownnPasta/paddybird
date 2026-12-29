@@ -41,6 +41,6 @@ As reported:
 
 ## What it means for Paddybird
 - Threat level: low to medium. It is a model, not an evidence-card product, but IBM/ESA could add an LLM front end (as with Prithvi, entry 052).
-- Adopt: a fine-tuned TerraMind (tiny or base) via TerraTorch is a credible second opinion for SAR water masks; disagreement between our threshold instrument and TerraMind could lower confidence or trigger abstention.
+- Adopt: a fine-tuned TerraMind (tiny or base) via TerraTorch is a credible second opinion for SAR water masks; disagreement between our threshold instrument and TerraMind could lower confidence.
 - Avoid: using TiM or SAR-to-optical generation to "fill in" cloudy Sentinel-2 scenes for NDVI. Synthetic pixels are not evidence, and a receipt that cites a generated image would mislead officials.
 - Beat: transparency and cost. Paddybird's headline numbers come from simple, explainable instruments with scene IDs; TerraMind is an optional learned check, clearly labelled as such on the card.

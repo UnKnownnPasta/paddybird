@@ -39,4 +39,4 @@ Technical report, not peer reviewed at verification time. Many comparisons are a
 - Most relevant small model so far: at 0.7B with a Florence-2 base, Falcon could plausibly run on a laptop CPU. Benchmark it against Paddybird's current parser/explainer for latency and against the NDVI or log-ratio instrument as an independent change "second opinion".
 - Do not let it produce the reported number. Change detection mIoU of 0.34 to 0.70 on curated bitemporal sets is well below what a district-level flood or crop figure needs, and it gives no confidence to gate on.
 - Reuse the idea of converting existing labelled datasets into instruction format: Paddybird can build an Indian question set by templating questions over existing flood masks (for example Sen1Floods11) and district boundaries.
-- Falcon does not challenge the evidence-card claim: no scene IDs, dates, calibrated confidence or abstention.
+- Falcon does not challenge the evidence-card claim: no scene IDs, dates or calibrated confidence.

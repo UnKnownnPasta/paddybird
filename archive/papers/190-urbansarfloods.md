@@ -37,6 +37,6 @@ Most SAR flood datasets (Sen1Floods11, entry 022) label open-area floods, where 
 - The authors' repository notes corrections to the paper; these were not checked.
 
 ## What it means for Paddybird
-- Adopt now: in the answer card, state that the SAR water mask covers open ground and fields, and that flooding inside built-up areas may be missed; lower confidence or abstain for urban-majority areas of interest (mask with a built-up layer).
+- Adopt now: in the answer card, state that the SAR water mask covers open ground and fields, and that flooding inside built-up areas may be missed; lower confidence for urban-majority areas of interest (mask with a built-up layer).
 - Later: a coherence-drop instrument (pre versus co-event coherence from SLC pairs) is the established route to urban floods; adding it would also give a second, independent change signal next to the log-ratio.
 - Use the dataset's urban test events to measure how often Paddybird's open-water instrument misses urban floods before claiming coverage.

@@ -39,4 +39,4 @@ Evaluated on OPT and BLOOM model families (language modelling perplexity and zer
 ## What it means for Paddybird
 - After LoRA training, merge the adapter and try GPTQ and AWQ (entry 061) at 4 bits for the on-prem CPU build; keep whichever loses less on a held-out set of district-official questions.
 - Use real Paddybird questions (multilingual, place names, dates) as the calibration set, not generic web text.
-- Gate release on structured metrics: exact-match of intent JSON fields and abstention rate, not perplexity.
+- Gate release on structured metrics: exact-match of intent JSON fields and calibration error, not perplexity.

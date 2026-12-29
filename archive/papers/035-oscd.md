@@ -33,6 +33,6 @@ Only 24 pairs, so deep models overfit and results vary a lot between sites. Chan
 
 ## What it means for Paddybird
 - Use OSCD as the calibration and sanity-check set for Paddybird's optical change instruments (NDBI/NDVI differencing and CVA magnitude): fit thresholds and the confidence calibration curve on the 14 train pairs, report on the 10 test pairs.
-- Its India-relevant lesson: 10 m change maps miss single small houses, so the evidence card should state a minimum detectable change size (for example several contiguous 10 m pixels) and abstain on questions about individual buildings.
+- Its India-relevant lesson: 10 m change maps miss single small houses, so the evidence card should state a minimum detectable change size (for example several contiguous 10 m pixels) and treat questions about individual buildings as out of scope.
 - The band study supports keeping SWIR bands (B11, B12) in the built-up instrument rather than RGB alone.
 - Do not train a CNN on OSCD alone and present its output as a measurement; the dataset is too small to support a calibrated claim.

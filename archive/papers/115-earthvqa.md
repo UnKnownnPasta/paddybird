@@ -43,4 +43,4 @@ Most Earth vision work stops at locating and labelling objects. Planners actuall
 ## What it means for Paddybird
 - The drop from about 90% on judging to about 49% on comprehensive analysis, even with masks inside the model, supports keeping Paddybird's numbers in the instruments (KI water mask, NDVI difference) and out of the VLM.
 - Copy the idea of counting from masks: Paddybird's evidence card can report counts and areas computed directly from the district mask, with RMSE-style scoring in our eval rather than accuracy only.
-- Use EarthVQA's question taxonomy (judging, counting, relational, analysis) to structure Paddybird's question parser tests, and route relational questions to "not supported yet" with an explicit abstention.
+- Use EarthVQA's question taxonomy (judging, counting, relational, analysis) to structure Paddybird's question parser tests, and route relational questions to "not supported yet" with an explicit scope message.

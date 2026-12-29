@@ -40,6 +40,6 @@ Six in-house evaluation tasks derived from FUSAR-GEOVL-1M: detection with JSON b
 - No code or weights found.
 
 ## What it means for Paddybird
-- Beat: Paddybird's evidence card (scene ID, date, mask, calibrated confidence, abstain) is exactly what FUSAR-R1 lacks; cite it as the 2026 state of the art in SAR VLMs that still gives no provenance.
+- Beat: Paddybird's evidence card (scene ID, date, mask, calibrated confidence) is exactly what FUSAR-R1 lacks; cite it as the 2026 state of the art in SAR VLMs that still gives no provenance.
 - Adopt: its finding that resolution and location metadata are the strongest priors supports passing scene metadata (orbit, polarisation, pixel spacing, district) as structured text into Paddybird's explainer prompt.
 - Avoid: a land-cover proportion MAE of 7.67 points means a VLM-read "percent flooded" can be off by several percent of a district; Paddybird must keep area numbers in the SAR threshold instrument.

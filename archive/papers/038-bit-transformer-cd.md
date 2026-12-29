@@ -33,6 +33,6 @@ RGB only, sub-metre imagery, mostly buildings. The big gap between LEVIR-CD and 
 
 ## What it means for Paddybird
 - BIT shows a learned detector can be small enough for CPU inference, but its scores do not transfer across datasets, which is exactly why Paddybird keeps transparent instruments (log-ratio, index differencing, CVA) as the source of every number.
-- If a learned model is ever used, use it only as a secondary agreement signal on the evidence card ("instrument and model agree on 82% of the mask"), with disagreement lowering confidence or triggering abstention.
+- If a learned model is ever used, use it only as a secondary agreement signal on the evidence card ("instrument and model agree on 82% of the mask"), with disagreement lowering confidence.
 - Report cross-dataset results, not single-benchmark F1, when evaluating any learned component; the 89 vs 69 F1 spread is the cautionary example.
 - Avoid shipping BIT weights in a product without checking licence terms.

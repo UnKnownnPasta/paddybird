@@ -39,5 +39,5 @@ Most SAR ship datasets are small chips centred on ships, so detectors trained on
 
 ## What it means for Paddybird
 - **Adopt as the evaluation set** for any future "vessel presence" instrument on Sentinel-1, because it matches Paddybird's own sensor and whole-scene use.
-- Copy the idea of training and calibrating on pure-background tiles: Paddybird's abstention rule should be tuned on scenes where the true answer is "nothing here", since false alarms are what erode trust.
+- Copy the idea of training and calibrating on pure-background tiles: Paddybird's confidence should also be calibrated on scenes where the true answer is "nothing here", since false alarms are what erode trust.
 - **Avoid** reporting exact ship counts until a detector is calibrated on held-out scenes; a CFAR-style classical detector plus this benchmark is a CPU-friendly first step.

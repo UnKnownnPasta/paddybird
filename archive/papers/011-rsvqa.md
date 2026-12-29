@@ -43,7 +43,7 @@ OSM labels are incomplete or misregistered and cannot be date-matched to the ima
 - RSVQA-LR is one of the few public VQA sets on Sentinel-2, so it is a natural first evaluation for any optical VQA path.
 - Adopt the OSM-to-template idea to auto-generate Indian question sets (OSM plus Bhuvan layers).
 - Always run a blind-image baseline: here a random image costs only about 5 points of accuracy, so most of the score comes from the question.
-- Do not answer counts from 10 m imagery as exact; route counts through detection with uncertainty or abstain.
+- Do not answer counts from 10 m imagery as exact; route counts through detection with a stated uncertainty.
 - Report per-question-type accuracy and a held-out-region split, not a single headline number.
 
 ## Full-text check (2026-10-14)

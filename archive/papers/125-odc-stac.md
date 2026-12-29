@@ -40,6 +40,6 @@ Reduces the "STAC search to analysis cube" step to a few lines while reading onl
 ## What it means for Paddybird
 - Adopt odc.stac.load as the reader behind each tile worker: geopolygon = tile footprint intersected with the district, crs = local UTM, resolution = 10 m, groupby = "solar_day" so adjacent Sentinel-1 slices from one pass become one image.
 - Use patch_url for Planetary Computer signing so the same code path works across all three catalogues.
-- Set fail_on_error=False only together with explicit valid-pixel counting per tile; feed the valid fraction into the evidence card's confidence and abstain when coverage of the district is too low.
+- Set fail_on_error=False only together with explicit valid-pixel counting per tile; feed the valid fraction into the evidence card's confidence, which should fall when coverage of the district is low.
 - Pin a fixed grid (anchor and resolution) so per-cell cache keys are stable across runs, which also makes the re-runnable receipt reproduce pixel for pixel.
 - Record the odc-stac version in the receipt, since loader defaults affect results.

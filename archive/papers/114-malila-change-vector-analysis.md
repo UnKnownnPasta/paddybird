@@ -39,4 +39,4 @@ A Northern Idaho forest test site with two-date Landsat data, used to map harves
 ## What it means for Paddybird
 - Treat the NDVI difference and SAR log-ratio instruments as one-dimensional slices of a change vector; a combined vector (for example delta NDVI with delta VH dB) lets the card distinguish flooding of crops from harvest or ploughing.
 - Report direction-based change class, not only magnitude, on the evidence card, and give the threshold method (for example K-I on magnitude) in the receipt.
-- Insist on same-season, same-orbit pairs to avoid phenology or geometry masquerading as change; abstain when no suitable pair exists.
+- Insist on same-season, same-orbit pairs to avoid phenology or geometry masquerading as change; if no suitable pair exists, use the single-date map and lower the confidence.

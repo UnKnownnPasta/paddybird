@@ -46,5 +46,5 @@ Exact metric values could not be confirmed from the pages fetched.
 - Adopt its task taxonomy (change detection, damage assessment, temporal classification) as the schema for our before/after query templates.
 - Reuse TEOChatlas task formats when building our LoRA instruction set, filtered to licence-compatible subsets.
 - Avoid running it live on CPU; use it, if at all, as an offline teacher or GPU-side baseline.
-- Beat it on grounding and trust: output change masks with dates and scene IDs, plus calibrated confidence and abstention, which TEOChat does not provide.
+- Beat it on grounding and trust: output change masks with dates and scene IDs, plus calibrated confidence, which TEOChat does not provide.
 - Extend to Sentinel-1 SAR change (cloud-penetrating flood mapping), a gap TEOChat leaves open and one that matters during the Indian monsoon.

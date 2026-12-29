@@ -43,5 +43,5 @@ SkyScript links open, unlabelled satellite and aerial images to OpenStreetMap th
 - Adopt the OSM-to-caption trick to auto-generate Indian training pairs from Sentinel-2 chips plus OSM and Bhuvan-style land-use layers.
 - Add SkyCLIP (ViT-B/32, MIT licence) to the backbone bake-off alongside RemoteCLIP and GeoRSCLIP.
 - Expect OSM gaps in rural districts; combine with official land-cover maps rather than relying on OSM alone.
-- Modest zero-shot accuracy reinforces the need for calibrated confidence and abstention rather than always answering.
+- Modest zero-shot accuracy reinforces the need for a calibrated confidence beside every answer.
 - Use its fine-grained attribute tasks as inspiration for officer-relevant attributes (irrigated vs rainfed, built-up density).

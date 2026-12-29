@@ -37,4 +37,4 @@ Evaluated on standard classification datasets with several base classifiers; the
 ## What it means for Paddybird
 - The only structural assumption, monotonicity, matches Paddybird's instruments: a deeper backscatter drop or larger NDVI loss should never lower the flood or crop-loss probability.
 - Use Platt (two parameters) while labelled Indian tiles are few, and switch to isotonic once a few thousand labelled pixels or tiles per sensor mode exist; pick between them on held-out reliability diagrams and ECE (entry 128).
-- The multiclass coupling idea suits crop-change cards with several outcomes (no change, loss, gain, flooded), where each binary score is calibrated then combined before the abstention test.
+- The multiclass coupling idea suits crop-change cards with several outcomes (no change, loss, gain, flooded), where each binary score is calibrated then combined into one stated probability.

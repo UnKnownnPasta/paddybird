@@ -38,5 +38,5 @@ No benchmark. Four illustrative case studies: geospatial data crawling, facility
 
 ## What it means for Paddybird
 - Strong evidence for Paddybird's design choice that the LLM must not produce numbers: even in simple vector GIS, the agent's output changed with trivial wording.
-- Adopt the protection mechanism idea as strict schema validation: every instrument call (AOI, date window, polarisation, threshold) is validated before execution, and an invalid call becomes an abstention with a reason, not a retry loop that can drift.
+- Adopt the protection mechanism idea as strict schema validation: every instrument call (AOI, date window, polarisation, threshold) is validated before execution, and an invalid call stops with a stated reason, not a retry loop that can drift.
 - Measure what GeoGPT did not: run each evaluation question several times with paraphrases and report how often the routed instrument and parameters stay identical.

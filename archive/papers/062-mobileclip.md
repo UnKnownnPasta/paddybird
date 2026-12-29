@@ -39,6 +39,6 @@ Zero-shot evaluation on 38 benchmarks (ImageNet and the usual CLIP suite plus re
 
 ## What it means for Paddybird
 - Benchmark MobileCLIP-S0/S2 (loadable through OpenCLIP) against our current CLIP or RemoteCLIP backbone (entry 008) on CPU: measure milliseconds per chip and zero-shot accuracy on a small labelled Indian land cover set.
-- Adopt it only if accuracy holds after calibration; speed is useless if the abstention rate rises to cover poor predictions.
+- Adopt it only if accuracy holds after calibration; speed is useless if the confidence has to fall to cover poor predictions.
 - Copy the reinforced training idea for our own GPU pipeline: precompute captions and teacher embeddings for Indian Sentinel-2 chips once, then distil a small RS-specific CLIP cheaply.
 - Resolve the weight licence before shipping; if unclear, keep it as an optional download rather than a bundled default.

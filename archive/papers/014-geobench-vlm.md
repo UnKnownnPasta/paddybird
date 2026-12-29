@@ -11,7 +11,7 @@ era: recent
 tags: [benchmark, mcq, counting, referring-detection, segmentation, temporal, sar, multi-task, open-vlm, gpt-4o]
 read_depth: "full"
 verified: "2026-10-04 via https://arxiv.org/abs/2411.19325 and https://github.com/The-AI-Alliance/GEO-Bench-VLM; 2026-10-14 full-text read via raw arXiv HTML (arxiv.org/html/2411.19325, v2) converted to text (sections read: abstract, 1-7 incl. Tables 1-5 and figure captions, supplementary S1-S6 incl. Table A1); 2026-10-29 second full-text read from the PDF (see the 2026-10-29 section below)"
-takeaway: "Best model reaches only 41.7% average MCQ accuracy (five options, so chance is 20%) and the best referring-detection precision at IoU 0.5 is 34% (Sphinx; GPT-4o 0.9%), which justifies tool grounding plus abstention; reuse its task taxonomy"
+takeaway: "Best model reaches only 41.7% average MCQ accuracy (five options, so chance is 20%) and the best referring-detection precision at IoU 0.5 is 34% (Sphinx; GPT-4o 0.9%), which justifies tool grounding plus a calibrated confidence; reuse its task taxonomy"
 ---
 
 # GEOBench-VLM: Benchmarking Vision-Language Models for Geospatial Tasks
@@ -43,7 +43,7 @@ A benchmark of mostly multiple-choice questions built from open datasets with a 
 - Venue is taken from the README, not the paper.
 
 ## What it means for Paddybird
-- Even the best open VLM is weak on geospatial tasks, so the VLM must not be our only source of truth; tool-grounded pipelines plus abstention are justified.
+- Even the best open VLM is weak on geospatial tasks, so the VLM must not be our only source of truth; tool-grounded pipelines with a calibrated confidence are justified.
 - The referring-detection table is the best single citation for "VLMs cannot localise reliably": 34% at IoU 0.5 for the best model, under 1% for GPT-4o.
 - LLaVA-OneVision and Qwen2-VL are strong open candidates for a LoRA base; check CPU feasibility of small variants.
 - Adopt the task taxonomy and the chance baseline in our evaluation table.

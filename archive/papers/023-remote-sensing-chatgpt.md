@@ -10,7 +10,7 @@ category: eo-agents
 era: recent
 tags: [llm-agent, tool-use, chatgpt, task-decomposition, captioning, detection, segmentation]
 verified: "2026-10-04 via https://arxiv.org/abs/2401.09083 and https://github.com/HaonanGuo/Remote-Sensing-ChatGPT"
-takeaway: "Simple LLM plan-and-call-tools loop with no quantitative evaluation; copy the loop with an open CPU LLM and add confidence propagation and abstention"
+takeaway: "Simple LLM plan-and-call-tools loop with no quantitative evaluation; copy the loop with an open CPU LLM and add confidence propagation"
 read_depth: "abstract (abstract page, metadata, README or official page only; some summaries partly from background knowledge (see verified)"
 ---
 
@@ -33,7 +33,7 @@ No systematic evaluation, so reliability is unknown. Depends on a closed, paid A
 
 ## What it means for Paddybird
 - Adopt the plan, call tools, summarise loop as a simple architecture, but replace ChatGPT with a small open LLM that can run on CPU.
-- Carry each tool's confidence and scene metadata through the chain; abstain if any critical step is below threshold, which this system does not do.
+- Carry each tool's confidence and scene metadata through the chain; a weak critical step must lower the final confidence, which this system does not do.
 - Beat it by adding Sentinel-1/2 aware tools (water index, SAR flood mask, change detection) fed from STAC.
 - Build a small labelled query set with task success metrics from day one, since the lack of evaluation is this paper's main weakness.
 - Keep tool outputs visible to the user (masks, counts) so the narrative answer can be checked.

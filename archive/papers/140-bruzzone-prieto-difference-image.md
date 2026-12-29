@@ -10,7 +10,7 @@ category: change-detection
 era: historical
 tags: [difference-image, unsupervised, expectation-maximization, bayes-threshold, markov-random-field, two-date-change]
 verified: "2026-10-07 via https://api.crossref.org/works/10.1109/36.843009 (title, authors, venue, volume, issue, pages, May 2000) and abstract via OpenAlex; full text not fetched, so dataset details below are not confirmed"
-takeaway: "The template for Paddybird's two-date change instruments: model the difference image as a changed and unchanged mixture fitted by EM, pick the minimum-error Bayes threshold, and reuse the fitted posteriors as the confidence that drives abstention"
+takeaway: "The template for Paddybird's two-date change instruments: model the difference image as a changed and unchanged mixture fitted by EM, pick the minimum-error Bayes threshold, and reuse the fitted posteriors as the stated confidence"
 read_depth: "abstract (abstract page, metadata, README or official page only; some summaries partly from background knowledge (see verified)"
 ---
 
@@ -38,5 +38,5 @@ Multitemporal optical imagery; the abstract does not name the scenes and the ful
 
 ## What it means for Paddybird
 - Paddybird's SAR log-ratio and NDVI-difference instruments can follow this recipe directly: fit a two-class mixture to the difference image of a district, take the Bayes minimum-error threshold, and record the fitted parameters in the receipt.
-- The fitted class posteriors give a per-pixel and per-area confidence for free; abstain when the mixture is poorly separated (for example overlapping class distributions or a tiny estimated change proportion).
+- The fitted class posteriors give a per-pixel and per-area confidence for free; lower it when the mixture is poorly separated (for example overlapping class distributions or a tiny estimated change proportion).
 - The MRF step is a principled alternative to ad hoc morphological cleanup, but adds a smoothing parameter that must be documented.

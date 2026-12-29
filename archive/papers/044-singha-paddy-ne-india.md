@@ -40,7 +40,7 @@ Sentinel-1 VH backscatter time series for 2017 were assembled in Google Earth En
 ## What it means for Paddybird
 - Adopt VH time series features (the transplanting minimum and growth rise) as the transparent instrument for "was rice planted here this season" questions; report the curve on the card instead of a black-box class.
 - Use the published 2017 figshare maps as an optional crop mask for Assam and the Northeast when intersecting flood extent with paddy, labelled with their year.
-- Use the season calendar (Boro, Aus, Aman locally; kharif and rabi nationally) to set date windows automatically, and abstain when the query window misses the transplanting dip.
-- Beat it on recency and abstention: compute masks per year on demand from STAC-listed Sentinel-1 scenes, and flag pixels with mixed or angle-sensitive signal as low confidence.
+- Use the season calendar (Boro, Aus, Aman locally; kharif and rabi nationally) to set date windows automatically, and lower the confidence when the query window misses the transplanting dip.
+- Beat it on recency and stated confidence: compute masks per year on demand from STAC-listed Sentinel-1 scenes, and flag pixels with mixed or angle-sensitive signal as low confidence.
 </content>
 </invoke>

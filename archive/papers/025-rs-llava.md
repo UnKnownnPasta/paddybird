@@ -35,5 +35,5 @@ Small, mostly optical RGB benchmarks with saturated, template-style language. No
 - Their LoRA recipe (r 64, alpha 16) is a reasonable starting point for our planned open VLM fine-tune.
 - A released 7B LoRA checkpoint exists; test it as a captioning and VQA baseline, but expect it to be too slow for CPU without quantisation.
 - Do not treat high CIDEr on UCM as evidence of field usefulness; build an Indian Sentinel-2 test set with officials' real questions.
-- Add what it lacks: Sentinel-1 input, scene ID and date grounding, and calibrated abstention.
+- Add what it lacks: Sentinel-1 input, scene ID and date grounding, and a calibrated confidence.
 - Joint multi-task training worked better than isolated tasks here, supporting one shared adapter for caption plus VQA.

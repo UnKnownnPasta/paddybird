@@ -11,7 +11,7 @@ era: recent
 tags: [agents, workflow-library, procedural-knowledge, gdal, replanning, memory, knowflow-bench, llm-backbones, hallucination]
 verified: "2026-10-08 via curl to https://export.arxiv.org/api/query (title, authors, dates, abstract) and curl to https://arxiv.org/html/2512.15231v3 (GDAL toolset, metrics, ablation Table III with Claude 4 Sonnet backbone, per-backbone TSR values); WebFetch permission request timed out; 2026-10-14 full-text read via curl of https://arxiv.org/html/2512.15231v3 converted to text (sections read: Abstract, I Introduction, II Related Work, III Methodology incl. Algorithm 1, IV Database and Benchmark, V Experiments incl. Tables I to IV and case study, VI Conclusion; the paper has no appendix)"
 read_depth: "full"
-takeaway: "An RS agent that plans from 1,008 expert workflow templates over GDAL and deep-learning tools and replans on runtime failure, reaching 95 to 96% task success with Claude 4 Sonnet on its own benchmark but only 20% on ThinkGeo; it shows template-driven pipelines curb hallucination, but its answers carry no calibrated confidence or abstention, which Paddybird adds"
+takeaway: "An RS agent that plans from 1,008 expert workflow templates over GDAL and deep-learning tools and replans on runtime failure, reaching 95 to 96% task success with Claude 4 Sonnet on its own benchmark but only 20% on ThinkGeo; it shows template-driven pipelines curb hallucination, but its answers carry no calibrated confidence, which Paddybird adds"
 ---
 
 # Chen et al. 2025, CangLing-KnowFlow (knowledge-and-flow agent for RS)
@@ -43,8 +43,8 @@ KnowFlow-Bench: the same 162 tasks, each with two expert-annotated, fully parame
 
 ## What it means for Paddybird
 - Adopt: the result that removing the workflow library is the biggest loss supports Paddybird's fixed, templated flood and crop pipelines instead of free planning.
-- Adopt: log runtime failures (no scene, cloud above limit, empty mask) as typed events; they become abstention reasons shown to the user.
-- Beat: KnowFlow aims for task completion; Paddybird's added value is telling an official how much to trust the number and declining when it should.
+- Adopt: log runtime failures (no scene, cloud above limit, empty mask) as typed events; they become low-confidence reasons shown to the user.
+- Beat: KnowFlow aims for task completion; Paddybird's added value is telling an official how much to trust the number and saying when a field check is needed.
 
 ## Full-text check (2026-10-14)
 Ingredients (paper's own system as built and evaluated):
@@ -61,4 +61,4 @@ What the abstract-level entry got wrong or left unconfirmed:
 - The 162 task descriptions were LLM-generated (Gemini 2.5 Pro), with experts writing the workflows.
 - ThinkGeo transfer success is only about 13 to 20% (Table II), not mentioned before.
 
-Novelty implications: one part (C3). It does not threaten the "no more than two" claim; its replanning and failure-rule memory are closest to Paddybird's typed abstention reasons, but they serve the agent, not the user.
+Novelty implications: one part (C3). It does not threaten the "no more than two" claim; its replanning and failure-rule memory are closest to Paddybird's typed low-confidence reasons, but they serve the agent, not the user.

@@ -38,5 +38,5 @@ MNIST experiments on uncertainty behaviour, a set of UCI regression datasets com
 
 ## What it means for Paddybird
 - Adopt: a low-cost way to get per-pixel model uncertainty from Paddybird's segmentation head without training an ensemble; aggregate it over the district mask as a feature for the confidence model.
-- Avoid: do not show MC dropout variance to users as "confidence"; feed it into the calibration step (temperature or isotonic, entries 026 and 127) and the abstention threshold.
+- Avoid: do not show MC dropout variance to users as "confidence"; feed it into the calibration step (temperature or isotonic, entries 026 and 127).
 - CPU budget: a small T (for example 5 to 10) on a COG window is feasible; compare against a 3 to 5 member ensemble before choosing.

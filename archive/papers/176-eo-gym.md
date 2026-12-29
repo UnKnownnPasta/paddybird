@@ -47,8 +47,8 @@ EO-Gym-Data: 9,078 trajectories and 34,604 reasoning steps over six task familie
 
 ## What it means for Paddybird
 - Adopt: independent evidence that a LoRA-tuned 4B VLM can learn when to fetch an older scene or switch modality, which is the routing Paddybird needs when Sentinel-2 is clouded. Reuse the Verified versus Unverified split in Paddybird's own eval to separate routing errors from instrument errors.
-- Adopt: the resolution-mismatch audit (no counting cars at 30 m) is a cheap, concrete sensor-limits rule; in EO-Gym it is a dataset-cleaning step, but Paddybird's intent parser can encode it per instrument as a refusal rule at run time.
-- Beat: EO-Gym rewards any correct final answer and penalises declining; Paddybird should add a selective-risk metric (accuracy at a given coverage) and credit correct abstentions, which this benchmark cannot express.
+- Adopt: the resolution-mismatch audit (no counting cars at 30 m) is a cheap, concrete sensor-limits rule; in EO-Gym it is a dataset-cleaning step, but Paddybird's intent parser can encode it per instrument as a scope rule at run time.
+- Beat: EO-Gym rewards any correct final answer and penalises declining; Paddybird should score the stated confidence (Brier score, ECE), which this benchmark cannot express.
 
 ## Full-text check (2026-10-14)
 Ingredient verdicts for EO-Gym's own system (environment plus EO-Gym-4B):

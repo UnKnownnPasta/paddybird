@@ -48,8 +48,8 @@ Disaster alerts from satellites are slowed by downlink limits and by running eve
 ## What it means for Paddybird
 - Adopt: the routing idea. A cheap first check (cloud fraction, quick water index) deciding whether to run the SAR chain matches Paddybird's automatic SAR fallback and keeps CPU time low. Paddybird should route on cloud and data availability, not only on hazard type.
 - Adopt: small quantised models (2B to 3B) are enough for structured JSON hypotheses and summaries on a CPU-only board, consistent with Paddybird's CPU target. Fixed tool sequences beat free tool choice at this scale.
-- Beat: replace agreement-as-confidence with a calibrated score, and add an abstain outcome when optical and SAR disagree.
-- Novelty: weakens the claim on C5. It shows that a VLM plus LLM plus classical-tool pipeline including a Sentinel-1 SAR flood tool runs fully on CPU hardware, so "LLM-fronted SAR flood analysis without a GPU" is not new. Calibration, abstention, receipts, live archive retrieval and a non-expert question interface are absent, so Paddybird's combination claim stands.
+- Beat: replace agreement-as-confidence with a calibrated score, and lower it when optical and SAR disagree.
+- Novelty: weakens the claim on C5. It shows that a VLM plus LLM plus classical-tool pipeline including a Sentinel-1 SAR flood tool runs fully on CPU hardware, so "LLM-fronted SAR flood analysis without a GPU" is not new. Calibration, receipts, live archive retrieval and a non-expert question interface are absent, so Paddybird's combination claim stands.
 
 ## Full-text check (2026-10-14)
 Ingredients (paper's own system as built and evaluated):

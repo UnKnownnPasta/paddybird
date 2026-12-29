@@ -39,7 +39,7 @@ The authors built an analysis-ready dataset of full Sentinel-1 scenes with both 
 
 ## What it means for Paddybird
 - Reuse the preprocessing know-how: their analysis-ready Sentinel-1 VV/VH handling (calibration, terrain correction, scene tiling) and use of wind rasters are directly relevant to our SAR Otsu water instrument, since wind roughening is a key false-negative source for water.
-- Consider adding a wind-speed flag to the evidence card for SAR flood answers, lowering confidence or abstaining when wind is high, inspired by their ancillary layers.
+- Consider adding a wind-speed flag to the evidence card for SAR flood answers, lowering confidence when wind is high, inspired by their ancillary layers.
 - Learn from their label honesty: state on our validation page how flood labels were made and where they are known to be incomplete (for example flooded vegetation).
-- Keep ship detection out of Paddybird's core scope; if a coastal district asks about boats, abstain and point to dedicated maritime services.
+- Keep ship detection out of Paddybird's core scope; if a coastal district asks about boats, say it is out of scope and point to dedicated maritime services.
 - Their full-scene sizes show why Paddybird must read only the region of interest via COG windows (entry 049) to stay within CPU and memory limits.

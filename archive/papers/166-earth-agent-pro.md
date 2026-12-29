@@ -51,7 +51,7 @@ Earlier EO agents, including Earth-Agent (entry 094), start from data that is al
 - **Convergent evidence**: the best-performing EO agent now constrains planning with expert-written skills, a move toward Paddybird's fixed instrument recipes; cite it as support, not competition.
 - **Adopt** the "accepted evidence plus provenance" record: Paddybird's receipt already lists scenes and parameters; adding which step depends on which, and rejecting failed attempts from the record, makes partial re-runs and audits easier.
 - **Adopt** the Answer Controller idea (answer only from accepted evidence, check units and coverage) as a pre-release gate before Paddybird's explainer runs.
-- **Beat it** on reliability for a narrow scope: a fixed router plus calibrated instruments should exceed 66% on flood and crop questions and abstain on the rest; report exact-match accuracy, not LLM-as-judge.
+- **Beat it** on reliability for a narrow scope: a fixed router plus calibrated instruments should exceed 66% on flood and crop questions and leave the rest out of scope; report exact-match accuracy, not LLM-as-judge.
 
 ## Full-text check (2026-10-14)
 Ingredients (paper's own system as built and evaluated):

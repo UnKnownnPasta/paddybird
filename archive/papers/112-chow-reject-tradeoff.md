@@ -10,7 +10,7 @@ category: historical
 era: historical
 tags: [reject-option, abstention, bayes-decision, selective-prediction, error-reject-curve]
 verified: "2026-10-06 via https://api.crossref.org/works/10.1109/TIT.1970.1054406 (title, venue, volume, issue, pages, year; Crossref lists author as C. Chow, full name C. K. Chow from common citation); content summarized from standard knowledge of the paper, full text not fetched"
-takeaway: "The theoretical root of Paddybird's abstention: reject when the best posterior falls below a threshold, and choose that threshold from the error-reject curve rather than by feel"
+takeaway: "The classic reject option: reject when the best posterior falls below a threshold, and choose that threshold from the error-reject curve rather than by feel; background only, since Paddybird answers every unit and reports P_u"
 read_depth: "abstract (abstract page, metadata, README or official page only; some summaries partly from background knowledge (see verified)"
 ---
 
@@ -36,6 +36,6 @@ Theoretical analysis; no empirical benchmark.
 - Assumes known costs and i.i.d. inputs; no handling of distribution shift.
 
 ## What it means for Paddybird
-- Paddybird's "not enough evidence" output is a Chow reject option at the card level: calibrate confidence first, then abstain below a threshold.
-- Pick the threshold from an empirical error-reject (risk-coverage) curve on labelled Indian flood events (for example Sen1Floods11 and NRSC atlas cases), and publish the chosen coverage and expected error.
-- Treat the threshold as a cost decision: a district official may prefer more abstentions to a wrong flooded-area number, so expose the operating point in documentation.
+- Paddybird deliberately does not use a reject option: every unit gets a call, and the probability itself is reported as `P_u`. Calibration still comes first, because an uncalibrated probability would mislead.
+- If a comparison is wanted, an error-reject (risk-coverage) curve on labelled flood events (for example Sen1Floods11) shows how error falls as confidence rises, without withholding any call.
+- The decision view carries over to field planning: layer 4 sends the next check where it is expected to remove the most wrong calls, instead of withholding weak calls.

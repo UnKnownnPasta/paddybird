@@ -42,7 +42,7 @@ Optical model only, so it does not measure SAR misses directly; cloud-masked are
 1. **Mechanism for our transfer result.** Our paper draft finds global answer calibration over-confident on South Asian events. Land cover (paddy, vegetated and built-up flooding), flood type and cloud cover changing detection quality is a plausible cause; it argues for calibration offsets per land-cover and flood-type regime, not only per region. Their worst events (Myanmar, Philippines) are tropical monsoon cases with heavy cloud.
 2. **Pipeline over model.** Their finding that engineering failures dominated matches ours (GDAL decimation non-determinism, silent tile drop-outs). Keep receipts, processing logs and regression re-runs central, as they also recommend.
 3. **Reference disagreement.** When we validate district cards against NRSC or GFM maps, disagreements may be definitional; report them as such.
-4. **Abstention signal.** Patch fragmentation is a cheap, label-free quality feature worth testing as an input to Paddybird's abstention model.
+4. **Confidence signal.** Patch fragmentation is a cheap, label-free quality feature worth testing as an input to Paddybird's confidence model.
 
 ## Full-text check (2026-10-14)
 Ingredients (paper's own system as built and evaluated):

@@ -41,4 +41,4 @@ Demonstrated on synthetic and real gray-level image histograms; no large benchma
 - This is the SAR water instrument: apply it to Sentinel-1 VV (and optionally VH) gamma0 in dB, on tiles selected for bimodality (split-based selection, see entries 084 and 086), then pool.
 - Reject thresholds that hit the histogram edge or fall outside a plausible water band (for example roughly -25 to -15 dB for VV), and feed criterion value, fitted means and variances into the calibrated confidence.
 - Log the threshold, fitted parameters and tile IDs in the receipt so any answer is re-runnable.
-- If too few tiles are bimodal, abstain rather than force a district-wide threshold.
+- If too few tiles are bimodal, use the default threshold with lower confidence rather than force a district-wide one.

@@ -38,5 +38,5 @@ A two-stage framework. Its oriented Region Proposal Network predicts oriented pr
 ## What it means for Paddybird
 - Do not add it to the core: Paddybird's questions (flood, vegetation, land cover) are area-based, and at 10 m most target objects are sub-pixel.
 - If a stretch goal adds ship or barge detection (for example on high-resolution partner imagery), use Oriented R-CNN as the baseline and measure CPU latency per 1024 tile before promising it in the UI.
-- Any detection output must go through the same evidence-card discipline: box overlay, scene ID, date and a calibrated detection score, with abstention below threshold.
+- Any detection output must go through the same evidence-card discipline: box overlay, scene ID, date and a calibrated detection score.
 - Prefer pixel-level SAR instruments for Sentinel-1 maritime questions (see entry 075) over adapting an optical rotated detector.

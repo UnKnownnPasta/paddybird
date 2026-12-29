@@ -40,6 +40,6 @@ Per the abstract: the 600M TL model improves on the original Prithvi by 8% acros
 
 ## What it means for Paddybird
 - Do not put Prithvi in the CPU prototype; keep SAR Otsu water mapping and NDVI difference as the instruments that produce the numbers.
-- Offer it as an optional GPU instrument: the repo's flood and crop fine-tune configs could give a learned mask to compare against our Otsu or NDVI mask, and disagreement between the two can lower confidence or trigger abstention.
+- Offer it as an optional GPU instrument: the repo's flood and crop fine-tune configs could give a learned mask to compare against our Otsu or NDVI mask, and disagreement between the two can lower confidence.
 - If adopted, temperature-scale its outputs on a held-out Indian set (for example Sen1Floods11 India chips, entry 022) before any number reaches an evidence card.
 - The weights are CC BY 4.0 per the paper, which is compatible with a public demo; record model version and Hugging Face revision in each card.

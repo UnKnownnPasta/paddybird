@@ -40,4 +40,4 @@ More than 1000 disaster incidents in which satellite monitoring was used, 2000 t
 ## What it means for Paddybird
 - Indian disasters (floods especially) are well within the footprint of existing emergency mapping, so Paddybird should cite and link official products (for example NRSC, Charter or Copernicus EMS maps) when they exist instead of competing with them.
 - The gap Paddybird addresses is delivery to non-experts: emergency maps are expert products, while district officials and journalists need a plain-language number with sources and limits. Pair this with entry 069 on humanitarian uptake.
-- Because the paper measures activations, not impact, Paddybird should log whether its cards were used and whether abstentions were respected, to build the uptake evidence this literature lacks.
+- Because the paper measures activations, not impact, Paddybird should log whether its cards were used and whether low-confidence calls were checked in the field, to build the uptake evidence this literature lacks.

@@ -36,4 +36,4 @@ Wheat is a rabi crop mapped with cloud free optical data; the method does not tr
 ## What it means for Paddybird
 - Adopt the validation protocol: for any agriculture answer, report deviation from official district statistics where they exist, not just pixel accuracy.
 - The trend toward 10 m Sentinel data in FASAL supports Paddybird's choice of public Sentinel-1/2 via STAC.
-- Beat in kharif: optical FASAL methods struggle under monsoon cloud, so Paddybird's SAR-first NDVI fallback logic (abstain on optical if cloudy, use Sentinel-1) fills a real gap.
+- Beat in kharif: optical FASAL methods struggle under monsoon cloud, so Paddybird's SAR-first NDVI fallback logic (skip optical if cloudy, use Sentinel-1) fills a real gap.

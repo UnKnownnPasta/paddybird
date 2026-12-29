@@ -43,9 +43,9 @@ XLRS-Bench (13 VQA sub-tasks, ultra-high resolution) and OmniEarth-Bench (7 Eart
 - Code and weights not yet released.
 
 ## What it means for Paddybird
-- Adopt: the three-branch rule (trusted metadata first, then a model estimate only if its predicted interval is tight, else a safe default) is a clean template for Paddybird's abstention logic, applied to the instrument's output rather than to metadata. Report interval coverage the way they do (nominal vs empirical).
+- Adopt: the three-branch rule (trusted metadata first, then a model estimate only if its predicted interval is tight, else a safe default) is a clean template for Paddybird's fallback logic, applied to the instrument's output rather than to metadata. Report interval coverage the way they do (nominal vs empirical).
 - Adopt: Paddybird should always pass true scene metadata (pixel spacing, sensor) instead of letting any model guess it, which this paper shows matters.
-- Beat: ScaleEarth confirms the gap: even the most uncertainty-aware RS VLM of 2026 gives no calibrated confidence on the answer and no provenance; Paddybird's per-answer calibrated confidence plus abstain remains novel.
+- Beat: ScaleEarth confirms the gap: even the most uncertainty-aware RS VLM of 2026 gives no calibrated confidence on the answer and no provenance; Paddybird's per-answer calibrated confidence remains the difference.
 - Note for CPU: even its 4-bit version is served on A100 GPUs, so Paddybird's small LoRA parser must stay far smaller.
 
 ## Full-text check (2026-10-14)
@@ -62,4 +62,4 @@ What the abstract-level entry got wrong or left unconfirmed:
 - The fallback threshold is sigma 0.3 in log10 units and the default is 1.0 m.
 - Data filtering used Claude Opus 4.6 as a judge, which the earlier entry did not mention.
 
-Novelty implications: one part (C6). Does not threaten the "no more than two" claim. Its threshold-and-fallback rule with reported interval coverage is the best template in the archive for how Paddybird should report its own abstention calibration.
+Novelty implications: one part (C6). Does not threaten the "no more than two" claim. Its threshold-and-fallback rule with reported interval coverage is the best template in the archive for how Paddybird should report its own interval coverage.

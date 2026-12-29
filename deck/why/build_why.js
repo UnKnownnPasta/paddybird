@@ -1,3 +1,5 @@
+// HISTORICAL: describes the earlier prototype, which abstained below 0.60 confidence. Paddybird now
+// gives every unit a call with P_u. Do not present or rebuild as current; see deck/why/README.md.
 // Builds deck/why/Paddybird-why-it-matters.pptx (7 slides). Run from repo root:
 //   node deck/why/build_why.js
 // Numbers come from paper/analysis/results.json (run paper/analysis/experiments.py first).

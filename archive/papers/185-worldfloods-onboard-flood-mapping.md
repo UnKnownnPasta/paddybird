@@ -44,4 +44,4 @@ Small satellites could revisit floods every few hours, but cannot downlink full 
 - Adopt: a recall-first operating point and reporting recall split into flood versus permanent water. Paddybird should show both so officials see whether the "flood" is just the river.
 - Concrete fix for the optical water instrument: do not hard-code NDWI at 0. Use a SWIR-based index (MNDWI) or a locally fitted Otsu threshold, and lower confidence when water looks turbid.
 - Adopt: ML4Floods/WorldFloodsV2 as a ready source of Sentinel-2 flood labels for calibrating Paddybird's optical fallback.
-- Beat: pair it with Sentinel-1 (entries 083, 187) so cloudy monsoon scenes are not simply abstained on.
+- Beat: pair it with Sentinel-1 (entries 083, 187) so cloudy monsoon scenes still get a well-supported call.

@@ -41,6 +41,6 @@ Unverified: polarisation, threshold rule, speckle filter, masks, and any accurac
 - Adopt its question framing for the crop-insurance user: "how many days was water on paddy in these blocks" is answerable by counting consecutive Sentinel-1 water detections over a crop mask, and the card should show the acquisition dates bounding each run.
 - Use Bihar June to October 2020 as a second Indian validation event (after Kerala 2018), comparing our total submerged area with the reported figure of about 7,019 sq km and explaining differences in masks.
 - Beat it on openness: publish thresholds, masks and scene IDs in the receipt instead of "code on request".
-- State duration uncertainty explicitly (plus or minus the revisit gap) and abstain from day-precise claims when the gap is longer than the user's tolerance.
+- State duration uncertainty explicitly (plus or minus the revisit gap) and give a range of days instead of a day-precise figure when the gap is long.
 </content>
 </invoke>

@@ -35,6 +35,6 @@ Under thick cloud the output is a SAR-guided estimate, so spectral detail (for e
 ## What it means for Paddybird
 - DSen2-CR is the standard baseline for SAR-guided cloud filling; if Paddybird adds cloud handling, it should be compared against this.
 - Borrow the residual plus cloud-adaptive loss idea: only touch cloudy pixels and keep observed pixels intact, so citations stay honest.
-- Do not compute NDVI or crop advice on reconstructed pixels; flag them and lower or withhold confidence.
+- Do not compute NDVI or crop advice on reconstructed pixels; flag them and lower the confidence.
 - Running it per query on CPU is likely too slow; consider precomputing for frequently queried districts or skipping in favour of SAR-native answers.
 - Check the pretrained checkpoint's licence and framework before integrating.

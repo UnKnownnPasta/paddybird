@@ -48,7 +48,7 @@ Multimodal LLMs answer RGB perception questions but cannot do quantitative, mult
 - Low parameter accuracy means results can be right for the wrong reasons; reruns may not reproduce.
 
 ## What it means for Paddybird
-- This is the work that most challenges Paddybird's novelty claim on instruments: it grounds numbers in real spectral tools (NDVI, NDWI, LST retrievals) rather than LLM guesses. Paddybird's claim should be narrowed to the combination Earth-Agent lacks: SAR-first flood instruments, calibrated confidence, abstention below threshold, and a re-runnable receipt with scene IDs.
+- This is the work that most challenges Paddybird's novelty claim on instruments: it grounds numbers in real spectral tools (NDVI, NDWI, LST retrievals) rather than LLM guesses. Paddybird's claim should be narrowed to the combination Earth-Agent lacks: SAR-first flood instruments, calibrated confidence, and a re-runnable receipt with scene IDs.
 - Adopt its four trajectory metrics, especially Parameter Accuracy, for Paddybird's router evaluation; with a small fixed instrument set Paddybird should aim far above 26%.
 - Adopt the no-tool baseline (Appendix A.6): Paddybird's evaluation should report how often a bare LLM already gets the answer.
 - Its failure taxonomy (tool, file and parameter hallucination, no stop condition) is a ready checklist of things Paddybird's typed router and schema validation must make impossible, and our evaluation should count each one.

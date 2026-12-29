@@ -41,6 +41,6 @@ Trained models are released and reused in settings they were never evaluated for
 
 ## What it means for Paddybird
 - Adopt: publish a model card for each pipeline (Sentinel-1 flood extent, Sentinel-2 crop or burn mapping, intent parser), with Factors chosen for Indian deployment: agro-climatic zone, season (monsoon versus dry), terrain and slope, orbit direction, cloud fraction, urban versus rural.
-- Adopt: report error and calibration (ECE, abstention rate, risk at the chosen alpha) per factor with bootstrap intervals, matching the paper's practice, and state the decision threshold used by the confidence meter.
+- Adopt: report error and calibration (ECE, wrong-call rate) per factor with bootstrap intervals, matching the paper's practice, and state the decision threshold used by the confidence meter.
 - Adopt: the receipt should cite the model card version (hash) so an auditor sees the exact caveats in force when the answer was produced; the Intended Use section should explicitly exclude uses such as individual compensation decisions without field verification.
-- Adopt: when a query lands in a factor cell with no evaluation data, abstain and name the gap, rather than extrapolating from the aggregate.
+- Adopt: when a query lands in a factor cell with no evaluation data, lower the confidence and name the gap, rather than extrapolating from the aggregate.

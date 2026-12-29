@@ -45,9 +45,9 @@ EO agents trust what their tools return (a detection, an area, a class). Tools c
 - Depends on tools that emit process evidence; the verifier is itself an LLM call.
 
 ## What it means for Paddybird
-- **Strongest external support** for Paddybird's design: published numbers that tool errors silently propagate in RS agents, which is exactly what Paddybird's per-tile calibrated confidence and abstention guard against.
+- **Strongest external support** for Paddybird's design: published numbers that tool errors silently propagate in RS agents, which is exactly what Paddybird's per-tile calibrated confidence guards against.
 - **Adopt** the idea that each instrument returns process evidence (threshold value, histogram bimodality, valid-pixel share) and an explicit "insufficient, with reason" status, and that Paddybird keeps a per-instrument, per-question-type reliability table from its calibration sets.
-- **Beat it** on the user side: Paddybird turns the accept or reject decision into a visible calibrated confidence and an abstain message on the card, with scene IDs and a receipt, for a non-GIS official, and runs without a hosted LLM.
+- **Beat it** on the user side: Paddybird turns the accept or reject decision into a visible calibrated confidence on the card, with scene IDs and a receipt, for a non-GIS official, and runs without a hosted LLM.
 
 ## Full-text check (2026-10-14)
 Ingredients (paper's own system as built and evaluated):
@@ -61,6 +61,6 @@ Ingredients (paper's own system as built and evaluated):
 What the abstract-level entry got wrong or left unconfirmed:
 - "At least 22.7%" understates two of three benchmarks: ThinkGeo and TerraLogic error rates are 41.3% and 39.8% (Table I).
 - The "reject" outcome is rare in practice (52 rejected observations); most failures trigger evidence requests (Table VIII).
-- The tool protocol already includes an "insufficient, with reason" status, which is closer to Paddybird's abstention than the abstract suggested.
+- The tool protocol already includes an "insufficient, with reason" status, which is closer to a formal abstention rule than the abstract suggested.
 
 Novelty implications: three parts (C2, C3, C6), no full Yes. It does not combine more than two of C1 to C6 as defined, so the claim holds, but it is the agent paper closest to Paddybird's evidence-first design and Paddybird should cite its process-evidence protocol explicitly and avoid claiming "instrument outputs with provenance" as new.

@@ -39,5 +39,5 @@ Mainly an algorithmic paper; it compares against existing guided-generation appr
 
 ## What it means for Paddybird
 - Compile Paddybird's intent schema (task type, AOI, dates, sensor, index, comparison) into a constrained decoder so the LoRA model can never emit unparsable or out-of-vocabulary fields; enumerate allowed values such as district codes and supported indices.
-- Include an explicit abstain or ask-clarification branch in the schema, and log token probabilities at choice points to feed calibration and the reject option (entry 112).
+- Include an explicit out-of-scope or ask-clarification branch in the schema, and log token probabilities at choice points to feed calibration.
 - Fine-tune with the same schema the decoder enforces, so training and serving formats match; then semantic validation (does the district exist, is the date range valid) runs in plain code before any instrument is called.

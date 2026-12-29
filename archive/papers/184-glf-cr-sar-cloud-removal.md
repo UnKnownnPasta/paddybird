@@ -38,4 +38,4 @@ Monsoon cloud blocks Sentinel-2 for weeks. SAR sees through cloud, but SAR and o
 ## What it means for Paddybird
 - Avoid for measurement: Paddybird's NDVI difference and NDWI instruments must use only observed, cloud-masked pixels; reconstructed pixels would silently corrupt crop change and flood numbers.
 - Adopt narrowly: a GLF-CR style fill could be shown as a clearly labelled "illustration only" background to help officials orient themselves, with the measured mask drawn on top.
-- Beat: if reconstruction is ever used for numbers, prefer an uncertainty-aware method (entry 088) and abstain where predicted variance is high.
+- Beat: if reconstruction is ever used for numbers, prefer an uncertainty-aware method (entry 088) and lower the confidence where predicted variance is high.

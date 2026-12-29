@@ -37,7 +37,7 @@ Demonstrated on Landsat-type multispectral imagery over a study area with open w
 - Clouds, cloud shadows and terrain shadows corrupt it; useless under monsoon overcast.
 
 ## What it means for Paddybird
-- Implement NDWI on Sentinel-2 L2A (B3, B8) as the optical water instrument, but only on pixels passing the SCL cloud, shadow and snow mask; report the valid-pixel fraction on the card and abstain when it is low.
+- Implement NDWI on Sentinel-2 L2A (B3, B8) as the optical water instrument, but only on pixels passing the SCL cloud, shadow and snow mask; report the valid-pixel fraction on the card and lower the confidence when it is low.
 - Prefer a data-driven threshold (Otsu or K-I on the NDWI histogram) over a fixed zero, and record it in the receipt.
 - Use NDWI mainly to cross-validate SAR water on clear dates (pre-monsoon baselines, post-event clear days) and to calibrate SAR confidence, not as the monsoon primary.
 - Consider MNDWI (B11 SWIR) in urban districts to avoid built-up false positives.

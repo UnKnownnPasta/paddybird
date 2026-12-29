@@ -49,8 +49,8 @@ VLEO-Bench is assembled from existing datasets plus one new one, grouped into th
 - The title is our design rule: let the VLM caption and describe, but never let it produce counts or boxes directly; use a detector or segmenter and attach confidence.
 - Damage assessment from before/after pairs is exactly where general VLMs fail, so our change detection should be a dedicated model with the VLM only explaining its output.
 - Reuse the three-way capability split (understanding, localization/counting, change) for our own evaluation report.
-- Note the contrast in method: VLEO-Bench pushes models not to refuse and scores refusal as failure; Paddybird treats a justified abstention as a correct outcome and scores it with risk-coverage, which is a clear point of difference to state.
-- Abstain by default on counting questions when detector confidence is low.
+- Note the contrast in method: VLEO-Bench pushes models not to refuse and scores refusal as failure; Paddybird also answers every unit, but it attaches the probability that the call is right and scores that probability (Brier score, ECE), which is a clear point of difference to state.
+- Keep object counting out of scope; if it is ever added, report the detector confidence beside the count.
 
 ## Full-text check (2026-10-14)
 - Changed: added the model list, per-task data sizes, licence, and table-referenced numbers for every task (previously only the project-page headlines). Added the DIOR-RSVG Pr@0.5 of 0.076 and MGVLF 0.768, and noted that MGVLF is quoted from its own paper. Resolved the earlier "per-dataset numbers for open models were not verified" flag. Documented the Table 5/6 Qwen duplicate row and three text-versus-table mismatches.

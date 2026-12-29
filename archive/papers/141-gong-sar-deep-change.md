@@ -37,5 +37,5 @@ Real multitemporal SAR datasets according to the abstract; their names, sensors 
 
 ## What it means for Paddybird
 - Keep the log-ratio plus automatic threshold as Paddybird's primary SAR flood-change instrument: its intermediate image can be shown, thresholded reproducibly and cited in a receipt.
-- A learned pair-to-map model could serve as an independent second opinion; disagreement between it and the log-ratio map is a useful trigger for abstaining or lowering confidence.
+- A learned pair-to-map model could serve as an independent second opinion; disagreement between it and the log-ratio map is a useful trigger for lowering confidence.
 - Do not quote numbers from this paper in Paddybird documentation until the full text is checked.

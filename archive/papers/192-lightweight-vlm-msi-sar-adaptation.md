@@ -45,4 +45,4 @@ General VLMs have RGB vision encoders, so they cannot take raw Sentinel-2 bands 
 - Adopt: the named-view rendering plus rank-16 LoRA recipe is a cheap way to let Paddybird's small explainer VLM "see" the same composites shown to officials, and the SmolVLM2-2.2B result says a CPU-sized backbone benefits too.
 - Adopt: the image-removal and mismatch controls are a good test that the explainer actually reads the evidence rather than guessing.
 - Avoid: do not let the VLM decide flood or no-flood; a patch-level F1 of 0.77 is a weak basis for a district figure, and the model yields no area or mask.
-- Beat: Paddybird's answer carries an instrument-computed area, scene IDs, dates, a mask and a calibrated confidence with abstention; this paper has none of these.
+- Beat: Paddybird's answer carries an instrument-computed area, scene IDs, dates, a mask and a calibrated confidence; this paper has none of these.

@@ -33,7 +33,7 @@ Only 11 events, no urban floods in validation, minimal hyperparameter tuning, an
 
 ## What it means for Paddybird
 - Use Sen1Floods11 as a standard SAR flood baseline. Its 68 Indian hand-labelled chips are Paddybird's first Indian calibration check (run 6: training/calibration/reports/sar_water_otsu.md); still build a larger Indian test set (Assam, Bihar, Kerala).
-- Keep an Otsu VH threshold as a transparent fallback and sanity check; if our model disagrees strongly, lower confidence or abstain.
+- Keep an Otsu VH threshold as a transparent fallback and sanity check; if our model disagrees strongly, lower the confidence (move `P_u` toward 0.5).
 - Weak labels from Sentinel-2 can scale training cheaply; adopt that for India where cloud-free optical pairs exist.
 - Report IoU on a geographically held-out event, as they did with Bolivia, to avoid overstating accuracy to officials.
 - Ship flood masks with scene ID and date per chip, mirroring their georeferenced design.

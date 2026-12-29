@@ -38,7 +38,7 @@ Experts annotated WorldView-3 imagery with axis-aligned bounding boxes using QGI
 - The paper is an arXiv preprint; we found no peer-reviewed venue for it.
 
 ## What it means for Paddybird
-- Reinforces scoping: even at 0.3 m a strong detector struggled on vehicles, so at 10 m Paddybird must refuse counts of vehicles, boats or buildings and say this plainly in the abstain message.
+- Reinforces scoping: even at 0.3 m a strong detector struggled on vehicles, so at 10 m Paddybird must keep counts of vehicles, boats or buildings out of scope and say so plainly.
 - Copy the QC recipe for our own validation sets: peer review, geometry checks and a gold-standard sample with explicit pass thresholds before a flood mask enters the benchmark.
 - Note the humanitarian motivation: xView-style data suits building damage work (see xBD, entry 039), which Paddybird can point users to rather than attempt itself.
 - If we ever display detection outputs, report per-class performance, not a single mAP, since averages hide classes that fail completely.

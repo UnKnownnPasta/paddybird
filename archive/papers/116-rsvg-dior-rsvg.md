@@ -42,5 +42,5 @@ RS language tasks (captioning, VQA, retrieval) were well studied, but object-lev
 
 ## What it means for Paddybird
 - Paddybird's questions name districts, not objects, so grounding should come from an authoritative boundary (district mask) recorded on the evidence card, never from a VLM box; DIOR-RSVG's failure modes are a reason to keep it that way.
-- If Paddybird later supports "this village" or "that embankment" style follow-ups, DIOR-RSVG plus GeoGround and GeoPixel (already archived) are the baselines; report Pr@0.5 and mean IoU and abstain when the expression is ambiguous.
+- If Paddybird later supports "this village" or "that embankment" style follow-ups, DIOR-RSVG plus GeoGround and GeoPixel (already archived) are the baselines; report Pr@0.5 and mean IoU and ask for clarification when the expression is ambiguous.
 - The steep drop at high IoU is a reminder to show users the mask overlay so they can judge spatial fit themselves.

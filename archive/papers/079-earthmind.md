@@ -41,4 +41,4 @@ Unpublished preprint at verification time. The authors note heavy compute from m
 - Strong citation for the design: a learned VLM, even a purpose-built one, tends to underuse SAR unless it is specially engineered. Paddybird sidesteps this by reading Sentinel-1 with a transparent threshold and only asking the VLM to explain.
 - Use EarthMind-Bench's SAR-only split (or its hallucination and existence tasks) as an external check of Paddybird's explanation layer, if licences permit.
 - Possible stretch baseline: run EarthMind (4B, weights released) on the same flood question and compare its answer with Paddybird's evidence card; the expected gap is traceability (no scene ID, date, area or confidence), not fluency.
-- Note for judges: this is one of the few RS assistants with real SAR input, so Paddybird should not claim to be the only SAR-aware assistant; the distinctive part is measured, cited, abstaining output.
+- Note for judges: this is one of the few RS assistants with real SAR input, so Paddybird should not claim to be the only SAR-aware assistant; the distinctive part is measured, cited output with a calibrated confidence.

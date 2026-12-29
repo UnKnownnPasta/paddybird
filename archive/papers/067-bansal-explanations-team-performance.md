@@ -41,5 +41,5 @@ Large crowdsourced experiments where AI accuracy was deliberately set close to h
 ## What it means for Paddybird
 - Avoid persuasive VLM prose: the explanation layer should describe how a number was measured and its limits, not argue that the number is right. Fluent text increases acceptance of wrong answers.
 - Lead with calibrated confidence and the evidence (mask overlay, scene date), since confidence alone did as well as explanations in this study.
-- When confidence is low, change the presentation (show the uncertainty and alternatives, or abstain) rather than add more explanation, echoing the adaptive condition.
+- When confidence is low, change the presentation (show the uncertainty and alternatives) rather than add more explanation, echoing the adaptive condition.
 - In our user test, measure agreement on cases where Paddybird is wrong, not just overall satisfaction, to detect over-reliance.

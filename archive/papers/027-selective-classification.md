@@ -10,7 +10,7 @@ category: trust-calibration
 era: historical
 tags: [selective-prediction, abstention, reject-option, risk-coverage, guarantees, softmax-response]
 verified: "2026-10-29 full text of arXiv PDF; earlier 2026-10-04 via arXiv and NeurIPS page"
-takeaway: "Pick the abstention threshold from a target risk with a statistical guarantee on held-out data; trading coverage for reliability (2% ImageNet top-5 error at about 60% coverage)"
+takeaway: "Picks an abstention threshold from a target risk with a statistical guarantee on held-out data, trading coverage for reliability (2% ImageNet top-5 error at about 60% coverage); related work only, since Paddybird answers every unit and reports P_u instead"
 read_depth: "abstract (abstract page, metadata, README or official page only; some summaries partly from background knowledge (see verified)"
 ---
 
@@ -32,8 +32,8 @@ On ImageNet the authors report 2% top-5 error guaranteed with 99.9% probability 
 The guarantee holds only if test data comes from the same distribution as the held-out calibration set. The quality of selection is capped by the confidence function: a poorly ranked score yields low coverage. Calibration sets must be large enough for tight bounds at low risk levels. The method addresses classification only.
 
 ## What it means for Paddybird
-- Use this as the formal basis for Paddybird's abstention rule: choose the "answer versus abstain" threshold per instrument from a target error rate (for example 5% on flood-or-not at village level) using a held-out Indian labelled set, not by hand-tuning.
-- Plot risk-coverage curves for each instrument and report the operating point on the evidence card methodology page, so users see how often Paddybird answers and how often it is wrong when it does.
+- Background only: Paddybird has no answer-versus-abstain threshold, because every unit gets a call. The idea to keep is measuring error rates on labelled events not used for fitting, instead of tuning by hand.
+- Plot the wrong-call rate against the stated confidence for each instrument and report it on the evidence card methodology page, so users see how often Paddybird is wrong at each confidence level.
 - Keep a separate calibration set per region and season; the guarantee breaks under distribution shift, which is exactly what monsoon versus dry imagery introduces.
 - The confidence function matters more than the threshold: rank quality features such as cloud fraction, SAR incidence angle and margin from the water threshold, not just raw model scores.
 

@@ -40,7 +40,7 @@ Two online experiments on an income prediction task. Experiment 1 used a factori
 
 ## What it means for Paddybird
 - Show calibrated confidence on every evidence card, and actually calibrate it (temperature scaling or isotonic on held-out Indian scenes); an uncalibrated score would mislead exactly the reliance behaviour this study measured.
-- Do not expect confidence alone to make officials more accurate; pair it with the abstention threshold so low-confidence answers are withheld rather than merely labelled.
+- Do not expect confidence alone to make officials more accurate; pair it with a next action, so low-confidence calls are sent for field checks rather than merely labelled.
 - Surface what users know that Paddybird does not: invite local knowledge (for example "was this field already fallow?") so human complementarity can correct instrument errors.
 - Skip feature-attribution heatmaps for the CLIP instrument as a trust tool; prefer showing the mask overlay, scene and date, which are verifiable.
 - In our usability study, log switching behaviour by confidence bin, as this paper did, to check that trust tracks our confidence.

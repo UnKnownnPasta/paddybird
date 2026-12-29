@@ -40,4 +40,4 @@ The evaluation set is small (derived from 2k annotated images; the counting perc
 - Interesting idea to borrow cheaply: precomputed geospatial embeddings (AlphaEarth annual layers are distributed via Earth Engine) could serve as a context prior for Paddybird's land-cover step, for example to tell the explainer that a pixel is usually paddy, without involving a 7B model.
 - Danger to avoid: a prior that "knows" a place can mask what actually happened on the date. Paddybird should keep the flood measurement purely from the dated Sentinel-1 scene and show any prior separately on the card.
 - The paper's own numbers (counting near 53%, frontier chat models far lower) are another data point that SAR interpretation by VLMs is unreliable, supporting Paddybird's instruments-first rule.
-- No measurement, provenance, calibrated confidence or abstention, so it does not undercut the evidence-card claim.
+- No measurement, provenance or calibrated confidence, so it does not undercut the evidence-card claim.

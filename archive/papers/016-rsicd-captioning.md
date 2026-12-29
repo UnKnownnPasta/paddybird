@@ -36,5 +36,5 @@ Imagery is RGB from web map services, not calibrated Sentinel data. Duplicated s
 - Reuse the annotation rules (no unanchored size words, relational phrasing) as the style guide for Paddybird captions and LoRA training targets.
 - Treat RSICD as a captioning sanity benchmark only; it is RGB, very high resolution, and China-centric, so it says little about 10 m Sentinel-2 over India.
 - Do not trust BLEU or CIDEr alone: duplicated references inflate them. Pair them with a factual grounding check against the region mask.
-- The co-occurrence hallucination they observed is exactly what calibrated abstention must catch; log caption claims that are not backed by a detector or classifier output.
+- The co-occurrence hallucination they observed is exactly what a calibrated confidence must expose; log caption claims that are not backed by a detector or classifier output.
 - RemoteCLIP and later RS VLMs are trained partly on RSICD, so hold it out when testing generalisation to avoid leakage.

@@ -37,6 +37,6 @@ Experiments on simulated data and real binary classification datasets with sever
 - Same-distribution assumption as all post-hoc calibrators.
 
 ## What it means for Paddybird
-- Report ECE and MCE per instrument and per region on held-out labelled events in the Paddybird evaluation harness; MCE matters most near the 0.60 abstention threshold, since a badly calibrated bin there changes which cards are shown.
+- Report ECE and MCE per instrument and per region on held-out labelled events in the Paddybird evaluation harness; MCE matters most for probabilities near 0.5, since a badly calibrated bin there misstates the weakest calls.
 - Compute ECE separately for monsoon versus dry-season scenes and for each Indian state with labels, because a good global ECE can hide a bad local one.
 - BBQ is an option when calibration data are moderate and choosing a bin count by hand would be arbitrary.

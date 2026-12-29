@@ -45,4 +45,4 @@ LLM answers are fluent and confident in tone even when wrong, which encourages o
 - Adopt: pair the numeric confidence meter with a short plain-language hedge when confidence is in the middle band, and test first-person ("I am not certain...") against impersonal ("The imagery is not clear...") phrasing with district officials and fact-checkers in Hindi and English; this study shows the choice changes behaviour.
 - Adopt: drive hedge wording strictly from the calibrated probability band (entry 070 showed confidence displays help calibrate trust only when accurate), never from the language model's own tone.
 - Adopt: log, in the receipt, which hedge template was shown, so later audits can check whether users acted on hedged cards differently.
-- Avoid: do not rely on hedging alone to prevent misuse; overreliance only dropped, so keep the hard abstention threshold and the "next step" text.
+- Avoid: do not rely on hedging alone to prevent misuse; overreliance only dropped, so pair low-confidence calls with the "next step" text.

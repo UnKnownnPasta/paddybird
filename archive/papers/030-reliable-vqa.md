@@ -33,6 +33,6 @@ Even with the selector, coverage at very low risk stays small, showing that conf
 
 ## What it means for Paddybird
 - Adopt Effective Reliability (with an explicit cost for wrong answers, set by the use case: higher for flood relief than for planner curiosity) as Paddybird's headline metric instead of plain accuracy.
-- Expect low coverage at strict risk targets and be upfront about it; the paper's numbers show that honest abstention means declining many questions, which is a feature for district officials, not a bug.
+- The paper's numbers show that honest abstention means declining many questions. Paddybird does not take this route: district officials need a call for every unit, so a weak call is shown with a probability near 0.5.
 - Copy the selector idea in a lightweight form: a small model (for example gradient-boosted trees) over instrument outputs and scene quality features (cloud cover, SAR noise, revisit gap, mask fragmentation) that predicts "this answer is right", trained on Indian validation cases.
-- Report coverage at 1%, 5% and 10% risk alongside the evidence card, to beat VLM baselines that never abstain.
+- Report how often calls are right at each stated confidence alongside the evidence card, instead of coverage at a fixed risk.

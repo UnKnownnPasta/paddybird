@@ -10,7 +10,7 @@ category: indian-context
 era: recent
 tags: [india, assam, flood-2022, sentinel-1, google-earth-engine, mndwi, landsat, district-statistics, change-detection]
 verified: "2026-10-06 via https://api.crossref.org/works/10.3390/su151411413 (title, authors, volume, abstract) and https://pure.kfupm.edu.sa/en/publications/large-scale-flood-hazard-monitoring-and-impact-assessment-on-land/; mdpi.com full text was blocked, so thresholds, polarisation, scene dates and any accuracy assessment were not confirmed"
-takeaway: "A peer-reviewed Assam 2022 Sentinel-1 study reports a flooded area of about 33,900 km2 (43 percent of the state) with no stated uncertainty, which is exactly the kind of headline number Paddybird should reproduce with scene IDs, a confidence and an abstention rule"
+takeaway: "A peer-reviewed Assam 2022 Sentinel-1 study reports a flooded area of about 33,900 km2 (43 percent of the state) with no stated uncertainty, which is exactly the kind of headline number Paddybird should reproduce with scene IDs and a stated confidence"
 read_depth: "partial (earlier run reached full text or tables through a summarising fetch tool, not re-read line by line)"
 ---
 
@@ -35,4 +35,4 @@ The abstract gives point estimates with no confidence interval or accuracy figur
 ## What it means for Paddybird
 - Use this as a regression target: rerun Paddybird's Kittler-Illingworth Sentinel-1 instrument on the same 2022 dates for the five named districts and compare, logging where the numbers diverge.
 - The study shows why the evidence card matters: a single statewide number without dates, polarisation or uncertainty cannot be audited, while Paddybird's receipt can.
-- Avoid mixing optical indices into flood-extent numbers during monsoon unless cloud masks pass; keep MNDWI as a secondary check that can trigger abstention.
+- Avoid mixing optical indices into flood-extent numbers during monsoon unless cloud masks pass; keep MNDWI as a secondary check that can lower confidence.

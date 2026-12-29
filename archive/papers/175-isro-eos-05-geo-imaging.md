@@ -38,5 +38,5 @@ None yet. The pages read do not list the imaging payload, spectral bands, spatia
 
 ## What it means for Paddybird
 - Plan: add EOS-05 as a candidate optical instrument in the sensor registry, marked "specs pending", so the intent parser can say "no open EOS-05 data yet" rather than guess.
-- Adopt if open: frequent looks could shorten time to a usable cloud-free scene for crop-condition and flood-recession questions, reducing how often Paddybird must abstain.
+- Adopt if open: frequent looks could shorten time to a usable cloud-free scene for crop-condition and flood-recession questions, reducing how often Paddybird must show a low-confidence call.
 - Do not count on it for the beachhead: SAR (Sentinel-1, NISAR in entry 098) remains the primary flood instrument; revisit this entry when ISRO publishes the payload and data policy.

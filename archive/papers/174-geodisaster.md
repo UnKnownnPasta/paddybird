@@ -45,8 +45,8 @@ Train/test split 2,629/292 (Table 3). Metrics: tool-sequence fidelity (ToolAnyOr
 ## What it means for Paddybird
 - Adopt: run Paddybird on the SAR flood monitoring family (flood percentage, area, polygons, grid concentration, known-water separation) as an external, deterministic test; its executable answers fit Paddybird's receipts.
 - Adopt: explicit execution contracts between parser and instruments, so each step's inputs and outputs are checked and logged.
-- Beat: add what GeoDisaster lacks: a calibrated confidence per answer and a scored abstain option, measured with a risk and coverage curve rather than an LLM judge.
-- Watch: same Indian research community (IIT Bombay VIMAGE lab, with an MBZUAI co-author); a potential collaborator or a close competitor if they add abstention.
+- Beat: add what GeoDisaster lacks: a calibrated confidence per answer, measured with the Brier score and ECE rather than an LLM judge.
+- Watch: same Indian research community (IIT Bombay VIMAGE lab, with an MBZUAI co-author); a potential collaborator or a close competitor if they add calibrated confidence.
 
 ## Full-text check (2026-10-14)
 Ingredient verdicts for the paper's own multi-agent system:

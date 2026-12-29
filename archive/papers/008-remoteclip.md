@@ -10,7 +10,7 @@ category: eo-foundation
 era: recent
 tags: [clip, contrastive, zero-shot, retrieval, counting, foundation-model, data-scaling, remotecount]
 verified: "2026-10-04 via https://arxiv.org/abs/2306.11029"
-takeaway: "Default CPU zero-shot and retrieval backbone; validate on Indian Sentinel-2 and calibrate its similarity scores before abstention"
+takeaway: "Default CPU zero-shot and retrieval backbone; validate on Indian Sentinel-2 and calibrate its similarity scores before using them as a confidence"
 read_depth: "abstract (abstract page, metadata, README or official page only; some summaries partly from background knowledge (see verified)"
 ---
 
@@ -45,5 +45,5 @@ From the abstract:
 - Keep RemoteCLIP as the CPU retrieval and zero-shot backbone (ViT-B/32 is feasible on CPU); it is the baseline every other component must beat.
 - Run a small zero-shot evaluation on Indian Sentinel-2 RGB composites before trusting its prompts, since its training resolution differs.
 - Copy the B2C/M2B idea to turn Indian labelled data (for example land-cover or flood masks) into captions for our own fine-tune.
-- Add temperature scaling or conformal calibration on top of raw similarity scores to drive the abstain threshold.
+- Add temperature scaling or conformal calibration on top of raw similarity scores so they can be read as a probability.
 - Do not feed it SAR directly; route Sentinel-1 through a separate model or rule-based path.

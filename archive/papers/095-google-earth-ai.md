@@ -11,7 +11,7 @@ era: upcoming
 tags: [big-tech, gemini, geospatial-agent, foundation-models, flood-forecasting, population-dynamics, novelty-threat]
 read_depth: "full"
 verified: "2026-10-05 via https://arxiv.org/html/2510.18318v2, https://research.google/pubs/earth-ai-unlocking-geospatial-insights-with-foundation-models-and-cross-modal-reasoning/ (search listing); 2026-10-14 full-text read via curl of https://arxiv.org/html/2510.18318 (v4) converted to plain text, plus arXiv API for version dates (sections read: abstract, 1 to 5 including all four limitations subsections, Tables 1 to 12, Appendix A.1 to A.3 including agent framework, baseline prompt, benchmark construction, rubric limitations and example responses; keyword grep for calibration, abstention, provenance, SAR, cloud, CPU and plain-language terms)"
-takeaway: "The closest big-tech threat: a Gemini agent that chains Google's imagery, population and flood models into plain-language answers for non-experts (C6 yes), but with no calibrated confidence, no abstention, no scene receipts (its own runs give different answers), RGB-only imagery models and a hosted stack; Paddybird must win on transparent instruments, refusal and auditability"
+takeaway: "The closest big-tech threat: a Gemini agent that chains Google's imagery, population and flood models into plain-language answers for non-experts (C6 yes), but with no calibrated confidence, no abstention, no scene receipts (its own runs give different answers), RGB-only imagery models and a hosted stack; Paddybird must win on transparent instruments, calibrated confidence and auditability"
 ---
 
 # Earth AI: Unlocking Geospatial Insights with Foundation Models and Cross-Modal Reasoning
@@ -52,11 +52,11 @@ Google groups three families of models under one name and puts an agent on top (
 - Threat level: high on the headline claim. "Ask a plain-language question about land and get a model-backed answer" is now a Google research product aimed explicitly at non-experts. Paddybird cannot claim to be the first geospatial question-answering agent, nor the first to serve non-experts.
 - How Paddybird stays different, and should say so explicitly in the pitch:
   1. Instrument-first: every number in Paddybird comes from a named, inspectable method (SAR threshold, NDVI difference, log-ratio, CLIP zero-shot) on Sentinel-1/2, not from an opaque embedding or a hosted model.
-  2. Abstention: Paddybird refuses below a calibrated confidence threshold; Earth AI's confidence intervals are across repeated runs of its benchmark, not per-answer confidence, and its evaluation rewards answering over declining.
+  2. Per-call confidence: Paddybird gives every unit call a calibrated probability of being right; Earth AI's confidence intervals are across repeated runs of its benchmark, not per-answer confidence, and its evaluation rewards answering over declining.
   3. Receipts: scene IDs, acquisition dates, region masks and a reproducible receipt per answer; Earth AI lists data sources (for example "Google Flood Forecasts") and reasoning steps, and admits run-to-run answer changes.
   4. Free and sovereign: public STAC, open data, runnable on CPU by an Indian district office, with no dependency on a US cloud account.
   5. India district scale and monsoon flood plus crop condition, with Bhuvan / NRSC compatible outputs.
-- Adopt: their decomposition of a query into tool calls and their source-listing answer format are good reference designs; their rubric-based agent evaluation shows what judges will expect. Beat it by publishing a quantitative evaluation that includes abstention rate, selective accuracy, calibration error and re-run identity, which Earth AI does not report.
+- Adopt: their decomposition of a query into tool calls and their source-listing answer format are good reference designs; their rubric-based agent evaluation shows what judges will expect. Beat it by publishing a quantitative evaluation that includes wrong-call rate, calibration error and re-run identity, which Earth AI does not report.
 
 ## Full-text check (2026-10-14)
 Ingredients (Earth AI's own system as built and evaluated):

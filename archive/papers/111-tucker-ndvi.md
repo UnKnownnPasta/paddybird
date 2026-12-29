@@ -39,4 +39,4 @@ Ground-based hand-held radiometer measurements over grassland plots with matched
 - The NDVI difference instrument (Sentinel-2 B4, B8) rests on this result: compute pre-event minus post-event NDVI on co-masked clear pixels, never across cloud-contaminated pixels.
 - State on the evidence card the two scene dates and the phenology gap; a drop could be harvest rather than damage, so restrict comparisons to similar crop stages or flag the ambiguity.
 - Account for saturation: small NDVI drops in dense paddy can understate damage, so pair with SAR VH change when available.
-- Abstain when the common clear-pixel fraction over the district or crop mask is below threshold.
+- Lower the confidence when the common clear-pixel fraction over the district or crop mask is below threshold.

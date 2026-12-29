@@ -40,5 +40,5 @@ Binary SAR flood maps hide uncertainty: pixels near the threshold are reported a
 ## What it means for Paddybird
 - Adopt in sar_water_otsu: keep Otsu for the cut, but also fit two distributions (for example Gaussians in dB) to the same tile histogram and output P(water | gamma0) per pixel; report area as an expected value plus a range (sum of probabilities, and area above 0.25 and 0.75).
 - Adopt: check calibration with a reliability diagram on Sen1Floods11 hand labels, and on Indian labels when available, before showing probabilities to officials.
-- Adopt: refuse or warn when the tile histogram is not bimodal, since both Otsu and this method fail there.
+- Adopt: warn and lower the confidence when the tile histogram is not bimodal, since both Otsu and this method fail there.
 - Avoid: do not present the posterior as covering shadow, layover or urban pixels; combine it with the exclusion and HAND masks (entries 210, 211) and label those pixels unknown.

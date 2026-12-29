@@ -46,8 +46,8 @@ Change VQA (entry 178) gives text answers with no visual proof, so users cannot 
 ## What it means for Paddybird
 - Adopt: the output contract (answer plus supporting mask, empty mask when nothing changed) matches Paddybird's evidence card; use the eight question types and the empty-mask rule as acceptance tests.
 - Adopt: report both text accuracy and mask IoU in Paddybird's eval so that a right answer from the wrong pixels is caught. Cite the Table 2 IoU values (about 45 to 52), not the text's 82 to 85.
-- Beat: Paddybird's masks come from a calibrated instrument (SAR thresholding or a segmenter) with scene IDs and dates, and it abstains when confidence is low; VisTA always answers.
-- Novelty note: this is the strongest prior work for answer-plus-mask change QA, so Paddybird should claim novelty on calibration, abstention, Sentinel provenance and plain-language delivery for officials, not on grounded change answers alone.
+- Beat: Paddybird's masks come from a calibrated instrument (SAR thresholding or a segmenter) with scene IDs and dates, and every call carries a calibrated confidence; VisTA's answer score is neither calibrated nor shown.
+- Novelty note: this is the strongest prior work for answer-plus-mask change QA, so Paddybird should claim novelty on calibration, Sentinel provenance and plain-language delivery for officials, not on grounded change answers alone.
 
 ## Full-text check (2026-10-14)
 Ingredients (VisTA as built and evaluated):

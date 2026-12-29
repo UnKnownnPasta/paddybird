@@ -46,7 +46,7 @@ A benchmark of human-curated, tool-implicit queries grounded in real optical and
 ## What it means for Paddybird
 - Adopt the step-wise protocol directly: score Paddybird's router on tool selection and on exact argument match (AOI, dates, polarisation, threshold), separately from the final number. This is cheap because Paddybird's arguments are typed.
 - Strong evidence for not letting the LLM choose free parameters: argument errors, not tool choice, are where frontier agents fail most.
-- Gap Paddybird can fill: ThinkGeo never asks whether the agent knows when it is wrong. Add an abstention track (unanswerable or cloudy-scene questions) and report calibration error.
+- Gap Paddybird can fill: ThinkGeo never asks whether the agent knows when it is wrong. Score the stated confidence on hard cases such as cloudy scenes and report calibration error.
 
 ## Full-text check (2026-10-14)
 ThinkGeo is a benchmark; it measures off-the-shelf LLM agents and implements no system of its own beyond the tool environment. Verdicts say what it implements or measures:

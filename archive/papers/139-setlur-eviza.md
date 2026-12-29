@@ -39,6 +39,6 @@ Prototype system with example datasets including geographic data; the paper incl
 
 ## What it means for Paddybird
 - Every assumption Paddybird makes when parsing a question (district boundary, date window, flood definition threshold, sensor chosen) should appear on the evidence card as a chip the user can tap to change, extending the scene and date chips already planned.
-- Distinguish two "no answer" cases: ambiguity (resolve with a chip and a sensible default) versus insufficient evidence (abstain). Do not abstain when a clarifying default would do.
+- Distinguish two cases: ambiguity (resolve with a chip and a sensible default) versus weak evidence (give the call with a probability near 0.5).
 - Pairs with NL4DV (068): NL4DV gives the inspectable spec, Eviza shows how to surface its ambiguous parts in the UI.
 - Hindi and other Indian-language vague terms ("aas paas", "pichle hafte") need explicit default mappings, tested with users.

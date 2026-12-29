@@ -44,4 +44,4 @@ Earth-science questions mix satellite imagery, gridded reanalysis, GIS layers an
 ## What it means for Paddybird
 - Adopt: score Paddybird's eval on numeric tolerance (flooded hectares within a stated band) and on provenance completeness, not just tool choice; TerraBench shows the two diverge sharply.
 - Adopt: wrong argument values are the top failure, so Paddybird's parsed intent (district, date window, instrument) must pass a code-side validator against the scene catalog before any tool runs, rather than trusting the VLM's arguments.
-- Beat: TerraBench never asks whether the agent should have declined; Paddybird's abstention on low instrument confidence is a dimension this benchmark does not measure.
+- Beat: TerraBench never asks how sure the agent was; Paddybird's calibrated confidence is a dimension this benchmark does not measure.

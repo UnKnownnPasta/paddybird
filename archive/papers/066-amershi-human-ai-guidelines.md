@@ -38,6 +38,6 @@ A user study with 49 design practitioners who checked the guidelines against 20 
 ## What it means for Paddybird
 - "Make clear what the system can do": the first screen should state plainly what Paddybird answers (flood extent, vegetation change, land cover from Sentinel-1/2) and what it does not (individual buildings, crop yield, real-time alerts).
 - "Make clear how well the system can do it": show calibrated confidence on every evidence card and link a short page on known failure modes (cloud, wind on water, terrain shadow).
-- "Scope services when in doubt": our abstention rule is a direct implementation; the abstain message should suggest a narrower question or a different date rather than just refusing.
+- "Scope services when in doubt": every unit still gets a call, but a weak one should show its low confidence and suggest what would help, such as a field check or a later pass.
 - "Support efficient correction": let users redraw the region or pick another scene date in one click, and let them flag a wrong answer for review.
 - Use the 18 items as a review checklist before each demo, scoring our UI the way the 49 practitioners scored products.

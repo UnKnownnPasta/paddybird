@@ -40,4 +40,4 @@ Three case studies, no benchmark:
 ## What it means for Paddybird
 - The retained solution graph and assembly program are a form of receipt. Paddybird's re-runnable receipt is the stricter version: fixed instrument code plus exact parameters, so a rerun gives the same number by construction rather than by regenerating code.
 - Avoid the generative route for the beachhead. Raster EO (Sentinel-1 and Sentinel-2) was exactly what LLM-Geo could not do, and code that must be debugged up to ten times cannot sit behind a district flood answer.
-- Useful for the pitch: Paddybird meets the "self-verifying" goal through calibrated confidence and abstention instead of asking the LLM to check its own code.
+- Useful for the pitch: Paddybird meets the "self-verifying" goal through calibrated confidence instead of asking the LLM to check its own code.

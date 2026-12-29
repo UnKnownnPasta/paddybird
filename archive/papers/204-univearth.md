@@ -50,9 +50,9 @@ Most EO agent benchmarks use curated images and predefined tools. Real EO questi
 
 ## What it means for Paddybird
 - Avoid: letting an LLM write retrieval or analysis code at query time. UnivEARTH shows that even frontier models pick wrong collections, empty date windows and broken cloud masks; Paddybird's fixed STAC queries and fixed instruments avoid all four failure classes.
-- Adopt: the failure taxonomy (empty collection, no valid pixels, calculation failure) maps directly onto Paddybird's abstention reasons; an empty Sentinel-2 window or all-cloud scene should trigger the SAR fallback or an explicit abstain with the reason in the receipt.
+- Adopt: the failure taxonomy (empty collection, no valid pixels, calculation failure) maps directly onto Paddybird's low-confidence reasons; an empty Sentinel-2 window or all-cloud scene should trigger the SAR fallback or an explicit low-confidence note with the reason in the receipt.
 - Adopt: add unanswerable questions to Paddybird's evaluation set, the gap the authors name.
-- Novelty: weakens the claim slightly on one axis. It shows live satellite data retrieval by a language agent from natural-language questions is already published and peer reviewed (ACL Findings 2026), so live retrieval alone is not new. It has no calibrated confidence, abstention, SAR fallback or non-expert delivery, and its low accuracy is an argument for Paddybird's constrained design rather than against its novelty.
+- Novelty: weakens the claim slightly on one axis. It shows live satellite data retrieval by a language agent from natural-language questions is already published and peer reviewed (ACL Findings 2026), so live retrieval alone is not new. It has no calibrated confidence, SAR fallback or non-expert delivery, and its low accuracy is an argument for Paddybird's constrained design rather than against its novelty.
 
 ## Full-text check (2026-10-14)
 Ingredients (paper's own system as built and evaluated):

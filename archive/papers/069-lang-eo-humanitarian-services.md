@@ -39,5 +39,5 @@ Case studies and service workflows rather than a controlled benchmark. We could 
 - Treat uptake as the primary risk: district officials, like NGO staff, will judge Paddybird on whether its outputs are trustworthy and arrive in a usable form, not on model novelty.
 - Deliver in the formats responders already use: a one-page evidence card that can be printed or forwarded on WhatsApp, plus a GeoJSON or KML of the mask for anyone with GIS support.
 - Be explicit about service reliability: show data latency (scene date versus today) prominently, since stale data is a key reason responders distrust EO products.
-- Scope to what 10 m Sentinel data can support (flood extent, crop and vegetation change), and abstain on questions needing building-level detail.
+- Scope to what 10 m Sentinel data can support (flood extent, crop and vegetation change), and treat questions needing building-level detail as out of scope.
 - Plan a short co-design session with a district disaster management office, mirroring the service-provider and NGO partnership model described here.

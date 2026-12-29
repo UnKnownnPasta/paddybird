@@ -45,7 +45,7 @@ None; it is a conceptual paper. It recommends trajectory-level evaluation with s
 - Adopt: use its state schema as a checklist for Paddybird's answer record (CRS, pixel spacing, extent, time window, sensor, provenance, uncertainty) and its verifier list as unit tests on every pipeline step.
 - Adopt: its point that fixed steps should not be left to an LLM backs Paddybird's choice to keep the VLM to intent parsing and explanation.
 - Adopt: its execution record (tool, parameters, data sources, before and after state) is close to Paddybird's receipt; cite it when describing receipts.
-- Novelty check: this is the closest statement of Paddybird's philosophy found so far, including a flood-area example, but it is a position paper with no system, calibration method or abstention rule; Paddybird can cite it as motivation and claim the working, calibrated, abstaining implementation.
+- Novelty check: this is the closest statement of Paddybird's philosophy found so far, including a flood-area example, but it is a position paper with no system or calibration method; Paddybird can cite it as motivation and claim the working, calibrated implementation.
 
 ## Full-text check (2026-10-14)
 This is a position paper; it implements and measures nothing. Verdicts say what it requires or proposes:

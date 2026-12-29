@@ -37,7 +37,7 @@ A large dataset of aerial images from several sensors and platforms (including G
 - Images are chips without consistent georeferencing for most sources, so results do not transfer directly to map products.
 
 ## What it means for Paddybird
-- Avoid object-count questions ("how many boats", "how many vehicles") at Sentinel-2 10 m resolution: most DOTA classes are smaller than a pixel there. Paddybird should abstain and say why.
+- Avoid object-count questions ("how many boats", "how many vehicles") at Sentinel-2 10 m resolution: most DOTA classes are smaller than a pixel there. Paddybird should treat them as out of scope and say why.
 - Use DOTA's category list as a guide for what users might ask and what to explicitly scope out in the "what Paddybird cannot do" text.
 - If a future version adds high-resolution sources, oriented boxes (not horizontal) are the right output for ships and harbours, and DOTA is the benchmark to report on.
 - Borrow the annotation lesson: expert-checked polygons and stated class definitions make a benchmark trustworthy, which we should copy for our Indian flood validation masks.

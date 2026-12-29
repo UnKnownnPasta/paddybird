@@ -38,4 +38,4 @@ The abstract reports that comparable analyses can be run on different backends t
 ## What it means for Paddybird
 - Adopt the data cube vocabulary for instruments: describe each instrument (Kittler-Illingworth water, log-ratio change, NDVI difference) as load, filter by district geometry and date, apply, reduce. That makes an optional openEO execution path on Copernicus Data Space cheap to add as a fourth failover route when STAC plus COG reads fail.
 - Put the process graph JSON (or the equivalent local step list) in the evidence card receipt; it is a ready-made, human-readable re-run recipe.
-- Do not assume cross-backend numbers agree: if Paddybird ever computes the same answer via openEO and via local COG reads, report the source in the card and treat disagreement as grounds to lower confidence or abstain.
+- Do not assume cross-backend numbers agree: if Paddybird ever computes the same answer via openEO and via local COG reads, report the source in the card and treat disagreement as grounds to lower confidence.

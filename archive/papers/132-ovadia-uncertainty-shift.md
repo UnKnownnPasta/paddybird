@@ -39,5 +39,5 @@ Classification benchmarks across several modalities with synthetic and natural s
 ## What it means for Paddybird
 - Paddybird faces real shifts: a new state, a new terrain (Brahmaputra floodplain versus Kerala hills), a new year's crop calendar, Sentinel-1C/1D replacing 1A/1B data, heavy monsoon cloud. A calibrator fitted on Sen1Floods11 or one Indian event should not be trusted unchanged elsewhere.
 - Keep a per-region, per-season calibration ledger and test calibration on held-out districts, not random held-out tiles.
-- Add a shift check (how far a scene's backscatter or NDVI statistics are from the calibration set) that lowers confidence or forces abstention when the scene is out of range.
+- Add a shift check (how far a scene's backscatter or NDVI statistics are from the calibration set) that lowers confidence when the scene is out of range.
 - Prefer instrument-variant ensembles over a single post-hoc fit, consistent with this paper's finding.

@@ -39,4 +39,4 @@ Per the abstract, for GPT-3 175B LoRA cuts trainable parameters by about 10,000 
 - Merge the adapter into the base weights before export so CPU users get no extra latency; ship the unmerged adapter too, so others can audit or retrain it.
 - Record base model ID, revision, adapter hash, rank and target modules in the model card and in each evidence card's provenance field.
 - Train the adapter to output structured instrument calls (tool name, AOI, dates) and to say it cannot answer when no instrument fits; this keeps numbers out of the VLM's mouth.
-- Evaluate before and after LoRA on held-out questions, including abstention rate, so fine-tuning does not quietly make the model overconfident.
+- Evaluate before and after LoRA on held-out questions, including calibration error, so fine-tuning does not quietly make the model overconfident.

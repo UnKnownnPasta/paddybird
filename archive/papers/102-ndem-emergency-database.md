@@ -34,4 +34,4 @@ Access is restricted to authorised government users, so the public and researche
 ## What it means for Paddybird
 - Do not pitch Paddybird as a replacement: district officials will cross-check against NDEM and NRSC maps, so the evidence card should state which public Sentinel-1 scenes were used and acknowledge that official NRSC maps may use other sensors.
 - Adopt NDEM's phase framing (preparedness, response, recovery) to route questions, for example a change instrument for response and a multi-year frequency query for mitigation.
-- Beat: offer what NDEM does not show, namely on-demand numbers for any date, a confidence value, abstention, and a re-runnable receipt.
+- Beat: offer what NDEM does not show, namely on-demand numbers for any date, a confidence value, and a re-runnable receipt.

@@ -39,5 +39,5 @@ Worked examples from computer vision and natural language processing, including 
 ## What it means for Paddybird
 - Natural fit for flood extent: define the loss as the fraction of truly flooded pixels in a tile that Paddybird's mask misses (false negative rate), and calibrate the SAR threshold offset on labelled Indian events so the expected miss rate stays below, say, 10 percent.
 - The same machinery can bound area error directly, giving each tile an area range that is wide enough in expectation, which is more honest for a district official than a single hectare figure.
-- Pair with the 0.60 abstention rule: if meeting the risk target needs a mask so large that it is uninformative for that tile, abstain.
+- If meeting the risk target needs a mask so large that it is uninformative for a tile, say so and lower the confidence of the unit's call.
 - Because the guarantee assumes exchangeability, calibrate per region and season (see entry 132) and state the calibration events on each answer card.
