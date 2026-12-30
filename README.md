@@ -9,7 +9,7 @@ The question the project asks: how many wrong unit calls does a flood map leave 
 | Path | What |
 |---|---|
 | `notebooks/` | The five layers as runnable notebooks (`01` to `06`), the `paddybird` helper package, committed artifacts and a small offline data cache |
-| `app/` | The phone map: `tool.py` (layer 5), `server.py` (API) and `static/` (the map). See `docs/DEPLOYMENT.md` |
+| `app/` | The phone map: `tool.py` (layer 5), `live.py` (analyse any field in India from the newest radar image), `server.py` (API) and `static/` (the map). See `docs/DEPLOYMENT.md` |
 | `paper/ncdte/` | NCDTE-2026 paper (Word) and the script that builds it |
 | `docs/` | `LAYERS.md`, the proposal, the partial mini project report and its build sources |
 | `research/` | The calibration, threshold-allocation and routing simulations that came before the notebooks |

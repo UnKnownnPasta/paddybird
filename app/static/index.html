@@ -26,7 +26,7 @@
 </svg>
 <main id="map" aria-label="Map of units"></main>
 <div id="area" role="group" aria-label="Area">
-  <button data-area="godavari">Simulated</button><button data-area="india">Radar</button>
+  <button data-area="live">Live</button><button data-area="godavari">Simulated</button><button data-area="india">Radar</button>
 </div>
 <div id="tools">
   <button id="outbox" aria-label="Checks waiting to send"><svg><use href="#send"/></svg><b></b></button>
@@ -36,6 +36,29 @@
 <div id="key" role="img" aria-label="Orange: 25 percent flooded or less. Blue: more than 25 percent. Stronger colour: more certain."><i></i><i></i><i></i><span>25%</span><i></i><i></i><i></i></div>
 <p id="status" role="status"></p>
 <section id="sheet" aria-label="Selected unit" hidden></section>
+<section id="live" aria-label="Live analysis" hidden>
+  <div id="pick">
+    <input type="date" id="day" aria-label="Latest image up to this day" min="2017-05-01">
+    <div role="group" aria-label="Field size"><button data-size="500">500 m</button><button data-size="1000">1 km</button><button data-size="3000">3 km</button></div>
+  </div>
+  <div id="head" class="row"></div>
+  <ol id="stages" aria-label="Layers">
+    <li><button data-layer="0"><i></i><b>Start</b><span></span></button></li>
+    <li><button data-layer="1"><i></i><b>1 Data</b><span></span></button></li>
+    <li><button data-layer="2"><i></i><b>2 Map</b><span></span></button></li>
+    <li><button data-layer="3"><i></i><b>3 Estimate</b><span></span></button></li>
+  </ol>
+  <p id="heard" class="unseen" role="status"></p>
+  <div id="cards">
+    <article data-layer="0"><h2><i></i>Start</h2><div class="bars"></div></article>
+    <article data-layer="1"><h2><i></i>1 Data</h2><div id="shots"></div><div class="figures"></div><div class="bars"></div></article>
+    <article data-layer="2"><h2><i></i>2 Map</h2><div class="pair"><div id="flood"></div><div id="histogram"></div></div><div class="figures"></div><div class="bars"></div></article>
+    <article data-layer="3"><h2><i></i>3 Estimate</h2><div id="curve"></div><div class="bars"></div></article>
+    <p class="legend"><i class="w"></i>wait<i class="d"></i>download<i class="c"></i>compute</p>
+    <dl id="totals" class="facts"></dl>
+    <p id="receipt" class="id"></p>
+  </div>
+</section>
 <noscript>Paddybird needs JavaScript.</noscript>
 </body>
 </html>

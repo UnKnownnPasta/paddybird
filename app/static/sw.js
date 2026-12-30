@@ -1,5 +1,5 @@
 // Network first, saved copy when offline. Of the API only /api/today is saved; map tiles are left to the browser.
-const CACHE = "paddybird-2";
+const CACHE = "paddybird-3";
 addEventListener("install", () => skipWaiting());
 addEventListener("activate", (e) => e.waitUntil(caches.keys()
   .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))

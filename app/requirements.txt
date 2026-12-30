@@ -1,2 +1,8 @@
 fastapi==0.170.3
 psycopg[binary]==3.3.11
+# live analysis
+httpx==0.29.0
+numpy==2.6.0
+scipy==1.18.1
+pillow==13.0.0
+pyproj==3.8.0

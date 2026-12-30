@@ -126,6 +126,8 @@ if __name__ == "__main__":
     out.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
     geometry, images = build_map()
     static = out.parent / "static"
+    # the live site is deployed from app/ alone, so it carries a copy of layer 2's rule
+    (out.parent / "water.py").write_bytes((ROOT / "notebooks" / "paddybird" / "water.py").read_bytes())
     (static / "map.json").write_text(json.dumps(geometry, separators=(",", ":")), encoding="utf-8", newline="\n")
     (static / "flood").mkdir(exist_ok=True)
     for chip, rgba in images.items():
