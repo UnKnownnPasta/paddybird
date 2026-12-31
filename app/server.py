@@ -155,7 +155,7 @@ def live_field(spot: Spot, request: Request):
 
 @app.get("/api/today")
 def today():
-    return {"tau": tool.TAU, "areas": tool.DATA["areas"], "units": tool.units(read_checks()), "routes": tool.routes()}
+    return {"tau": tool.TAU, "areas": tool.DATA["areas"], "units": tool.units(read_checks()), "routes": tool.routes(), "no_road": tool.DATA["no_road"], "enough": tool.ENOUGH}
 
 
 @app.post("/api/checks")

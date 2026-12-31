@@ -49,8 +49,9 @@ def test_no_checks_is_the_raw_map_call():
 def test_checks_move_only_their_own_map_group():
     W, f = [0.8, 0.2], [0.1, 0.7]
     base, _ = tool.estimate(W, f)
-    wet, sd = tool.estimate(W, f, k=[0, 6], n=[0, 6])
-    assert base < wet <= base + W[1] * (1 - f[1])          # six wet checks in the small group cannot swamp the unit
+    wet, sd = tool.estimate(W, f, k=[0, 12], n=[0, 12])
+    assert base < wet <= base + W[1] * (1 - f[1])          # wet checks in the small group cannot swamp the unit
+    assert tool.estimate(W, f, k=[1, 0], n=[1, 0]) == (base, tool.MAP_SD)      # one tap never overrides the map
     assert tool.estimate(W, f, k=[0, 60], n=[60, 60])[1] < sd
 
 
@@ -67,7 +68,7 @@ def test_saving_updates_the_unit_and_resending_does_not_double_count(client):
     for _ in range(2):
         assert client.post("/api/checks", json=body, headers=AUTH).status_code == 200
     after = {u["id"]: u for u in client.get("/api/today").json()["units"]}["G0303"]
-    assert after["n_checks"] == 1 and after["share"] < before["share"] and tool.verify(after)
+    assert after["n_checks"] == 1 and after["share"] == before["share"] and tool.verify(after)
     saved = client.get("/api/checks", headers=AUTH).json()
     assert len(saved) == 1 and saved[0]["officer"] == "Officer 1"
 

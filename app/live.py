@@ -55,7 +55,8 @@ LAYER = {"Engine": 0, "Catalogue": 0, "Access": 0, "Find latest": 1, "Find dry s
          "Before VV": 1, "Before VH": 1, "Cropland": 1, "Decibels": 1, "Find water": 2, "Draw": 2, "Answer": 3, "Roads": 4, "Plan": 4}
 # Root mean square error of the flooded share from this radar-only rule against hand labels, on the training and
 # validation events only: 268 squares of 1.28 km (wrong call on 7.5%) and 170 of 500 m (9.4%). Those labels have no
-# before image, so what the before and after comparison adds has not been measured.
+# before image, so what the before and after comparison adds has not been measured. On the India test event, which set
+# nothing here, 7 of 39 squares of 1.28 km were wrong (18%), so the stated confidence is too high there.
 def share_sd(size_m):
     return 0.133 if size_m >= 1000 else 0.158
 
@@ -329,7 +330,8 @@ def run(lat, lon, day, size_m, events, step, now):
 
         after, before = None, None
         for scene in later.result():
-            same = [d for d in dry.result() if d["sat:relative_orbit"] == scene["sat:relative_orbit"] and d["proj:code"] == scene["proj:code"]]
+            same = [d for d in dry.result() if d["sat:relative_orbit"] == scene["sat:relative_orbit"] and d["proj:code"] == scene["proj:code"]
+                    and d["datetime"] < scene["datetime"]]        # never an image against itself
             if same:
                 after, before = scene, same[0]
                 break
@@ -439,9 +441,9 @@ def run(lat, lon, day, size_m, events, step, now):
     a = (SIDE // 2 - n) // 2
     field = (slice(a, a + n), slice(a, a + n))
     seen = np.isfinite(c["s1_vv"]) & np.isfinite(c["s1_pre_vv"])
-    use = seen & (crop == 40) if crop is not None else seen
-    masked = bool(use[field].sum() >= 25)          # under 1 ha of cropland: answer for the whole square and say so
-    use = use if masked else seen
+    crops = seen & np.isin(crop, (0, 40)) if crop is not None else seen      # 0 is off the edge of the land cover map: unknown, so counted
+    masked = bool(crops[field].sum() >= 25)        # under 1 ha of cropland: answer for the whole square and say so
+    use = crops if masked else seen
     if not use[field].any():
         raise Problem("The radar image has a gap over this field. Try another date.")
     sd = share_sd(size_m)
@@ -473,7 +475,7 @@ def run(lat, lon, day, size_m, events, step, now):
     layer(4, "start")
     t = start("Plan")
     try:
-        day_plan = route.plan(flood, use, west, north, code, lat, lon, share_sd(1000), look_up_roads)
+        day_plan = route.plan(flood, crops, west, north, code, lat, lon, share_sd(1000), look_up_roads)
     except Exception:                           # the answer stands on its own, so a missing route never spoils it
         logging.getLogger(__name__).exception("no route")
         day_plan = dict(type="route", problem="The road map did not answer. Tap again for a route.")

@@ -60,7 +60,10 @@ def build():
                    stops=[dict(unit_id=s, dry=plan[s]["mapped_dry"], flooded=plan[s]["mapped_flooded"]) for s in r["units"]])
               for r in json.loads((ART / "layer4" / "routes_day1.json").read_text())["routes"]]
 
-    return dict(tau=hyper["tau"], m=hyper["m"], map_sd=round(hyper["map_rmse"], 6), areas=AREAS, units=units, routes=routes)
+    frame = json.loads((ART / "layer4" / "inclusion_probs.json").read_text())["units"]
+    no_road = [u["unit"] for u in frame if not u["in_frame"]]        # flooded roads cut these off for the day
+
+    return dict(tau=hyper["tau"], m=hyper["m"], map_sd=round(hyper["map_rmse"], 6), areas=AREAS, units=units, routes=routes, no_road=no_road)
 
 
 def road_shapes(nodes):

@@ -8,7 +8,8 @@
 
 A check is a dict with id, unit_id, stratum (0 the map shows the plot dry, 1 flooded) and flooded.
 
-Every unit always gets a call. With no checks it is the raw map call. With checks, each map group's
+Every unit always gets a call. Until 12 checks are in, the number planned for one visit, it is the raw map
+call: on synthetic villages a handful of checks made more wrong calls than the map alone. From then on each map group's
 flooded rate is p_h = (k_h + m f_h) / (n_h + m), where f_h is the map's own rate in that group, and the
 unit's share is sum_h W_h p_h. m comes from layer 3. This is a quick update that assumes the checked plots
 were picked at random within each map group; layer 3 stays the estimator of record.
@@ -20,6 +21,7 @@ import pathlib
 
 DATA = json.loads((pathlib.Path(__file__).parent / "data.json").read_text(encoding="utf-8"))
 TAU, M, MAP_SD = DATA["tau"], DATA["m"], DATA["map_sd"]
+ENOUGH = 12                                   # checks before they replace the map call
 UNITS = {u["id"]: u for u in DATA["units"]}
 
 
@@ -33,10 +35,10 @@ def _receipt(inputs, output):
 
 def estimate(W, f, k=(0, 0), n=(0, 0)):
     """Flooded share and its standard error from map groups (weights W, map rates f) and checks (k flooded of n)."""
+    if sum(n) < ENOUGH:
+        return sum(W[h] * f[h] for h in (0, 1)), MAP_SD
     p = [(k[h] + M * f[h]) / (n[h] + M) for h in (0, 1)]
     share = sum(W[h] * p[h] for h in (0, 1))
-    if not sum(n):
-        return share, MAP_SD
     return share, max(math.sqrt(sum(W[h] ** 2 * p[h] * (1 - p[h]) / (n[h] + M + 1) for h in (0, 1))), 1e-3)
 
 

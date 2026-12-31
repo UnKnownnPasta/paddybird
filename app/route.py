@@ -3,7 +3,7 @@
 The planner is the paper's own (layers/, copies of notebooks/paddybird): Algorithm 2 scores a visit by the expected drop
 in wrong calls, Algorithm 3 adds the visit with the most gain per extra minute that still fits the day. The roads are
 OpenStreetMap's, read from OpenFreeMap's vector tiles, and their flooding is read off the live flood map. There is no
-real officer: the day starts on the nearest open road to the tap.
+real officer: the day starts at the junction nearest the tap on the largest connected stretch of open road.
 """
 import math
 
@@ -167,7 +167,7 @@ def plan(flood, use, west, north, code, lat, lon, sd, find_roads):
     calls = [dict(ring=u["ring"], share=round(float(s), 4), call="above" if s > tool.TAU else "below", p_right=round(float(1 - w), 4)) for u, s, w in zip(units, share, wrong)]
     doubt = wrong > DOUBT
     if not doubt.any():
-        return dict(type="route", units=calls, note="No visit needed. Every square is a clear call.")
+        return dict(type="route", units=calls, note="No visit planned. Every square is at least 90% sure.")
 
     lines = [(k, pixel(lo, la)) for k, lo, la in find_roads()]
     spot, edges, shapes = network(lines, n) if lines else ([], [], [])
@@ -184,13 +184,16 @@ def plan(flood, use, west, north, code, lat, lon, sd, find_roads):
     home = np.flatnonzero(part == np.bincount(part).argmax())
     far = lambda ids, p: np.hypot(*(spot[ids] - p).T)
     depot = home[far(home, pixel(lon, lat)).argmin()]
-    door = np.array([far(slice(None), u["mid"]).argmin() for u in units])
-    near = np.flatnonzero(doubt & [far(d, u["mid"])[0] < 0.71 * UNIT_PX for d, u in zip(door[:, None], units)])      # in doubt, with a road
+    close = lambda d, u: far([d], u["mid"])[0] < 0.71 * UNIT_PX                                    # inside the square, or nearly
+    door = np.array([d if close(d := home[far(home, u["mid"]).argmin()], u) else far(slice(None), u["mid"]).argmin() for u in units])
+    near = np.flatnonzero(doubt & [close(d, u) for d, u in zip(door, units)])                      # in doubt, with a road
     region = dict(edges=ends, base_min=np.array([e["base_min"] for e in edges]), p_edge=wet, xy=spot, depot=depot,
                   unit_node=door)
     service = np.full(len(units), CHECKS * CHECK_MIN)
     D, pred, sites = routing.shortest(region, routing.edge_costs(region, "aware", SLOW, CLOSE))
     order = routing.insertion(gain, D, 1, DAY_MIN, service, allowed=near)[0]
+    if not order:
+        return dict(type="route", units=calls, note="No open road to a square in doubt.")
     dry, dry_pred, _ = routing.shortest(region, routing.edge_costs(region, "blind"))
     usual = routing.insertion(gain, dry, 1, DAY_MIN, service, allowed=near)[0]
 
@@ -202,7 +205,7 @@ def plan(flood, use, west, north, code, lat, lon, sd, find_roads):
 
     closed = {tuple(sorted(e)) for e in ends[shut].tolist()}
     crossed = {tuple(sorted(map(int, e))) for e in legs(dry_pred, usual)} & closed
-    line = [p for a, b in legs(pred, order) for p in shape[int(a), int(b)]] if order else []
+    line = [p for a, b in legs(pred, order) for p in shape[int(a), int(b)]]
     clock, here, stops = 0.0, 0, []
     for v in order:
         clock += D[here, v + 1]

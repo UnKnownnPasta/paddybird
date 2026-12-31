@@ -93,6 +93,8 @@ function ms(x) { return x >= 1000 ? (x / 1000).toFixed(1) + " s" : Math.round(x)
 const mb = (kb) => kb >= 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.round(kb) + " KB";
 const day = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
+const planting = (a) => a.call === "above" && a.cropland_only && [5, 6, 7].includes(new Date(a.after).getUTCMonth());     // June to August
+
 const LAYERS = ["Start", "Layer 1, data", "Layer 2, map", "Layer 3, estimate", "Layer 4, route"], IMAGES = ["Before VV", "After VV", "Before VH", "After VH", "Cropland"];
 const stages = [...document.querySelectorAll("#stages button")], cards = [...document.querySelectorAll("#cards article")];
 const blank = () => ({ stop: new AbortController(), start: performance.now(), layers: {}, begun: {}, steps: [], images: {}, picked: null });
@@ -203,7 +205,7 @@ function panel() {
     $("head").dataset.key = key;
     $("head").className = "row" + (a ? " " + kind : "");
     $("head").replaceChildren(...(r.error || !run ? [el("span", { className: "say" }, r.error ?? hint)]
-      : a ? [icon(kind), el("span", { className: "big call" }, kind === "wet" ? "Flooded" : "Not flooded"), el("span", { className: "say" }, pct(a.share) + " under water, " + sure(a.p_right))]
+      : a ? [icon(kind), el("span", { className: "big call" }, kind === "wet" ? "Flooded" : "Not flooded"), el("span", { className: "say" }, pct(a.share) + " of " + (a.cropland_only ? "the crops" : "all land, no crops here,") + " under water on " + day(a.after) + ", " + sure(a.p_right) + (planting(a) ? ". May be water for planting" : ""))]
       : [el("span", { className: "big", id: "timer" })]),
       ...(run ? [el("button", { "aria-label": "Close", onclick: () => { stopLive(); drawn.clearLayers(); zoomed(); } }, icon("close"))] : []));
   }
@@ -284,14 +286,15 @@ function curve(a) {
 // Layer 4: the officer's day. Each block is a stop, the gaps are driving
 function shift(e) {
   const W = 420, H = 46, ok = e && !e.problem && !e.note, day = ok ? e.day : 240, x = (m) => W * m / day;
-  $("lines").hidden = $("trip").hidden = !ok;
+  $("lines").hidden = !(ok || e?.units?.length); $("trip").hidden = !ok;
+  $("lines").classList.toggle("calls", !ok);
   if (e && !ok) return $("shift").replaceChildren(el("p", {}, e.problem ?? e.note));
   chart("shift", ok ? `${e.stops.length} stops in ${e.minutes} minutes, ${e.drive} of them driving` : "Not planned yet", W, H, shape("rect", { x: 0, y: 0, width: W, height: 26, class: "axis" }),
     ...(ok ? e.stops : []).flatMap((s, i) => { const t = word(x(s.minute + e.visit / 2), 17, i + 1); t.setAttribute("class", "no"); return [shape("rect", { x: x(s.minute), y: 0, width: x(e.visit), height: 26 }), t]; }),
     word(0, H - 4, "0", "start"), word(W / 2, H - 4, day / 120 + " h"), word(W, H - 4, day / 60 + " h", "end"));
-  if (ok) $("trip").replaceChildren(...table([["Stops", e.stops.length], ["Squares in doubt", e.doubt + " of " + e.units.length], ["Field checks", e.checks], ["Driving", e.drive + " min"],
-    ["Roads flooded", e.closed_km + " of " + e.road_km + " km"], ["In doubt, out of reach", e.cut_off], ["Flooded roads the usual route hits", e.usual_blocked],
-    ["Wrong calls expected now", e.wrong_before.toFixed(1)], ["After the checks", e.wrong_after.toFixed(1)]]));
+  if (ok) $("trip").replaceChildren(...table([["Stops", e.stops.length], ["Squares in doubt", e.doubt + " of " + e.units.length], ["Checks to make", e.checks], ["Driving", e.drive + " min"],
+    ["Roads flooded", e.closed_km + " of " + e.road_km + " km"], ["In doubt, out of reach", e.cut_off], ["Flooded roads a dry-map route hits", e.usual_blocked],
+    ["Squares likely called wrong", e.wrong_before.toFixed(1)], ["After the checks", e.wrong_after.toFixed(1)]]));
 }
 
 const figure = ([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, String(v)));
@@ -349,6 +352,8 @@ function sheet() {
       el("a", { className: "icon", href: "https://www.google.com/maps/dir/?api=1&destination=" + at.lat + "," + at.lng, target: "_blank", rel: "noopener noreferrer", "aria-label": "Directions" }, icon("go")),
       el("button", { "aria-label": "Close", onclick: () => choose(null) }, icon("close"))),
     gauge(u, kind)];
+  if (u.area === "godavari" && !stop && today.no_road.includes(chosen)) parts.push(el("p", {}, "No open road here today"));
+  if (stop) parts.push(el("p", {}, Math.min(counts(chosen, 0) + counts(chosen, 1), today.enough) + " of " + today.enough + " checks. Until then this is the map's call"));
   if (stop) {
     if (group === null || left(stop, group) <= 0) group = left(stop, 1) > 0 ? 1 : left(stop, 0) > 0 ? 0 : null;
     const dots = [1, 0].flatMap((h) => Array.from({ length: h ? stop.flooded : stop.dry }, (_, i) => {

@@ -96,6 +96,7 @@ def archive(monkeypatch):
     cover = np.full((1200, 1200), 40, np.uint8)
     blobs = {k: tiff(v, 10.0, WEST, NORTH, predictor=3) for k, v in files.items()}
     blobs["cover"] = tiff(cover, 1 / 12000, LON - 0.05, LAT + 0.05)
+    blobs["bare"] = tiff(cover + 20, 1 / 12000, LON - 0.05, LAT + 0.05)
     state = {"scenes": [scene("wet", "2026-07-15T00:00:00Z")]}
 
     class Reply:
@@ -115,7 +116,7 @@ def archive(monkeypatch):
             return body, r, 0.01, 0.02
         if "/token/" in url:
             return b'{"token": "t=1", "msft:expiry": "2099-01-01T00:00:00Z"}', r, 0.01, 0.02
-        blob = blobs["cover" if "worldcover" in url else url.split("/")[-1].split(".tif")[0]]
+        blob = blobs[state.get("cover", "cover") if "worldcover" in url else url.split("/")[-1].split(".tif")[0]]
         a, b = map(int, headers["Range"][6:].split("-"))
         r.headers = {"content-range": f"bytes {a}-{b}/{len(blob)}"}
         return blob[a:b + 1], r, 0.01, 0.02
@@ -172,9 +173,22 @@ def test_the_same_field_when_dry_is_below(archive):
 def test_nobody_is_sent_where_there_is_nothing_to_check(archive):
     archive["scenes"] = [scene("dry", "2026-07-15T00:00:00Z")]
     events = list(live.analyse(LAT, LON, date(2026, 7, 16), 1000))
-    assert "No visit needed" in events[-1]["note"] and len(events[-1]["units"]) == 25 and events[-2]["state"] == "done"
+    assert "No visit planned" in events[-1]["note"] and len(events[-1]["units"]) == 25 and events[-2]["state"] == "done"
     none = np.zeros((256, 256), bool)
     assert "No cropland" in live.route.plan(none * 1.0, none, WEST, NORTH, CODE, LAT, LON, 0.133, None)["note"]
+
+
+def test_no_drive_is_planned_where_nothing_grows(archive):
+    archive["cover"] = "bare"
+    events = list(live.analyse(LAT, LON, date(2026, 7, 16), 1000))
+    assert not next(e for e in events if e["type"] == "answer")["cropland_only"]
+    assert events[-1]["note"] == "No cropland to check here."
+
+
+def test_an_image_is_never_compared_with_itself(archive):
+    archive["scenes"] = [scene("dry", "2026-04-20T00:00:00Z")]
+    events = list(live.analyse(LAT, LON, date(2026, 5, 2), 1000))
+    assert events[-1]["type"] == "error" and "pair" in events[-1]["message"]
 
 
 def test_no_image_is_said_plainly(archive):
