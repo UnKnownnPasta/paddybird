@@ -9,8 +9,7 @@ Every event is a plain dict and carries real, measured timings:
     step    the same step finished, one bar on the timeline: wait (ms to the first byte), ms (total), kb, note
     image   one satellite image: its size, what was read, quality figures, and sometimes a picture to lay on the map
     answer  the call for the field
-    route   comes last: why there is nothing to drive to, in words
-    ask     or this instead: some squares are in doubt, so the page reads the roads and calls /api/route
+    route   comes last: the day's drive around the field, a note when no visit is needed, or a problem in words
     error   what went wrong, in words a person can act on
 
 The flood rule is layer 2's predictor 1 (`water.py`, a copy of notebooks/paddybird/water.py) with a before
@@ -48,11 +47,12 @@ PC = "https://planetarycomputer.microsoft.com/api"
 WORLDCOVER = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{}_Map.tif"
 HOSTS = (".blob.core.windows.net", "esa-worldcover.s3.eu-central-1.amazonaws.com")   # the only places images may come from
 PIXEL, SIDE = 10, 512                  # 10 m pixels, 512 across: 5.12 km around the field for the water threshold
+ROADS = "https://tiles.openfreemap.org/planet"           # OpenStreetMap roads. Free for apps, no key, no request limit
 HEAD = 65536
 TAU = 0.25
 # which layer of docs/LAYERS.md each step belongs to. 0 is getting ready, which is not a layer
 LAYER = {"Engine": 0, "Catalogue": 0, "Access": 0, "Find latest": 1, "Find dry season": 1, "Line up": 1, "After VV": 1, "After VH": 1,
-         "Before VV": 1, "Before VH": 1, "Cropland": 1, "Decibels": 1, "Find water": 2, "Draw": 2, "Answer": 3, "Doubt": 4}
+         "Before VV": 1, "Before VH": 1, "Cropland": 1, "Decibels": 1, "Find water": 2, "Draw": 2, "Answer": 3, "Roads": 4, "Plan": 4}
 # Root mean square error of the flooded share from this radar-only rule against hand labels, on the training and
 # validation events only: 268 squares of 1.28 km (wrong call on 7.5%) and 170 of 500 m (9.4%). Those labels have no
 # before image, so what the before and after comparison adds has not been measured.
@@ -457,15 +457,26 @@ def run(lat, lon, day, size_m, events, step, now):
                     pixels=int(use[field].sum()), hectares=round(int(use[field].sum()) * 0.04, 1), before=before["datetime"], after=after["datetime"],
                     age_days=(datetime.now(timezone.utc) - datetime.fromisoformat(after["datetime"].replace("Z", "+00:00"))).days, ms=round(1000 * now(), 1)))
 
-    # Layer 4. Most places need no visit. Where some square is in doubt, the browser reads the roads and sends them to
-    # /api/route with this map: the public road server does not answer cloud servers.
+    def look_up_roads():
+        """The roads over the flood map. Layer 4 asks for them only when a visit is worth planning."""
+        t = start("Roads")
+        body, _, wait, _ = fetch("GET", ROADS, timeout=8)
+        address, size = json.loads(body)["tiles"][0], len(body)
+        if not address.startswith("https://tiles.openfreemap.org/"):
+            raise ValueError("unexpected address")
+        tiles = route.tiles_over(*box)
+        with ThreadPoolExecutor(8) as pool:
+            got = list(pool.map(lambda at: fetch("GET", address.format(z=route.ZOOM, x=at[0], y=at[1]), timeout=8)[0], tiles))
+        step("Roads", t, wait, (size + sum(map(len, got))) / 1024, f"{len(tiles)} tiles")
+        return [road for at, b in zip(tiles, got) for road in route.read_tile(b, *at)]
+
     layer(4, "start")
-    t = start("Doubt")
-    grid = route.pack(flood, use, west, north, code)
-    nothing = route.plan(*route.unpack(grid), lat, lon, None, share_sd(1000))
-    step("Doubt", t)
-    if nothing:
-        layer(4, "done")
-        events.put(nothing)
-    else:
-        events.put(dict(type="ask", at=round(1000 * now(), 1), query=route.QUERY.format(lat - dlat, lon - dlon, lat + dlat, lon + dlon), grid=grid))
+    t = start("Plan")
+    try:
+        day_plan = route.plan(flood, use, west, north, code, lat, lon, share_sd(1000), look_up_roads)
+    except Exception:                           # the answer stands on its own, so a missing route never spoils it
+        logging.getLogger(__name__).exception("no route")
+        day_plan = dict(type="route", problem="The road map did not answer. Tap again for a route.")
+    step("Plan", t)
+    layer(4, "failed" if "problem" in day_plan else "done")
+    events.put(day_plan)

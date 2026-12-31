@@ -59,14 +59,31 @@ def scene(name, when, orbit=150):
             "properties": {"datetime": when, "platform": "sentinel-1a", "proj:code": CODE, "sat:relative_orbit": orbit, "sat:orbit_state": "descending"}}
 
 
-def town():
-    """A 9 x 9 grid of roads, 500 m apart, around the field."""
-    node = lambda r, c: 1 + 9 * r + c
+def town(x, y):
+    """One vector tile of a 9 x 9 grid of minor roads, 500 m apart, around the field."""
+    def number(v):
+        out = bytearray()
+        while v > 127:
+            out.append(v & 127 | 128)
+            v >>= 7
+        return bytes(out + bytes([v]))
+
+    text = lambda field, b: number(field << 3 | 2) + number(len(b)) + b
     back = Transformer.from_crs(CODE, 4326, always_xy=True)
-    places = [(r, c, *back.transform(X + 500 * (c - 4), Y - 500 * (r - 4))) for r in range(9) for c in range(9)]
-    lines = [[node(r, c) for c in range(9)] for r in range(9)] + [[node(r, c) for r in range(9)] for c in range(9)]
-    return [{"type": "node", "id": node(r, c), "lon": lo, "lat": la} for r, c, lo, la in places] + \
-           [{"type": "way", "id": i, "nodes": n, "tags": {"highway": "tertiary"}} for i, n in enumerate(lines)]
+    side = 2 ** live.route.ZOOM
+
+    def place(east, south):                     # to whole tile units, as the real tiles store it
+        lon, lat = back.transform(X + east, Y - south)
+        return [round(4096 * ((lon + 180) / 360 * side - x)), round(4096 * ((1 - np.arcsinh(np.tan(np.radians(lat))) / np.pi) / 2 * side - y))]
+
+    features = b""
+    for k in range(9):
+        for ends in ([(-2000, 500 * k - 2000), (2000, 500 * k - 2000)], [(500 * k - 2000, -2000), (500 * k - 2000, 2000)]):
+            p, q = (place(*e) for e in ends)
+            zigzag = lambda v: v << 1 if v >= 0 else -v << 1 | 1
+            path = [1 << 3 | 1, *map(zigzag, p), 1 << 3 | 2, *(zigzag(j - i) for i, j in zip(p, q))]
+            features += text(2, text(2, bytes([0, 0])) + number(3 << 3) + number(2) + text(4, b"".join(map(number, path))))
+    return text(3, text(1, b"transportation") + features + text(3, b"class") + text(4, text(1, b"minor")) + number(5 << 3) + number(4096))
 
 
 @pytest.fixture
@@ -90,6 +107,12 @@ def archive(monkeypatch):
         if "/search" in url:
             found = state["scenes"] if json["datetime"].startswith("2026-05") or "2026-07" in json["datetime"] else [scene("dry", "2026-04-20T00:00:00Z")]
             return __import__("json").dumps({"features": found}).encode(), r, 0.01, 0.02
+        if url.startswith("https://tiles.openfreemap.org/"):
+            if state.get("no roads"):
+                raise live.httpx.ReadTimeout("slow")
+            z = url.split("/")
+            body = town(int(z[-2]), int(z[-1])) if len(z) > 4 else b'{"tiles": ["https://tiles.openfreemap.org/{z}/{x}/{y}"]}'
+            return body, r, 0.01, 0.02
         if "/token/" in url:
             return b'{"token": "t=1", "msft:expiry": "2099-01-01T00:00:00Z"}', r, 0.01, 0.02
         blob = blobs["cover" if "worldcover" in url else url.split("/")[-1].split(".tif")[0]]
@@ -130,9 +153,9 @@ def test_a_flooded_field_is_above_and_every_step_is_timed(archive):
     answer = kinds["answer"][0]
     assert answer["call"] == "above" and answer["share"] > 0.8 and answer["cropland_only"] and 0.5 <= answer["p_right"] <= 1
     assert {e["name"] for e in kinds["image"]} == {"Before VV", "Before VH", "After VV", "After VH", "Cropland", "Flood"}
-    assert all(e["ms"] >= 0 and e["at"] >= 0 for e in kinds["step"]) and len(kinds["step"]) == 14
+    assert all(e["ms"] >= 0 and e["at"] >= 0 for e in kinds["step"]) and len(kinds["step"]) == 15
     order = [(e["n"], e["state"]) for e in events if e["type"] == "layer" and e["n"]]
-    assert order == [(n, state) for n in (1, 2, 3) for state in ("start", "done")] + [(4, "start")] and events[-1]["type"] == "ask"
+    assert order == [(n, state) for n in (1, 2, 3, 4) for state in ("start", "done")] and events[-1]["type"] == "route"
     assert sorted(e["name"] for e in events if e["type"] == "begin") == sorted(e["name"] for e in kinds["step"])
     drawn = next(e for e in kinds["image"] if e["name"] == "Flood")["histogram"]
     assert sum(drawn["counts"]) > 60000 and drawn["low"] < drawn["line"] < drawn["high"]
@@ -151,7 +174,7 @@ def test_nobody_is_sent_where_there_is_nothing_to_check(archive):
     events = list(live.analyse(LAT, LON, date(2026, 7, 16), 1000))
     assert "No visit needed" in events[-1]["note"] and len(events[-1]["units"]) == 25 and events[-2]["state"] == "done"
     none = np.zeros((256, 256), bool)
-    assert "No cropland" in live.route.plan(none * 1.0, none, WEST, NORTH, CODE, LAT, LON, [], 0.133)["note"]
+    assert "No cropland" in live.route.plan(none * 1.0, none, WEST, NORTH, CODE, LAT, LON, 0.133, None)["note"]
 
 
 def test_no_image_is_said_plainly(archive):
@@ -168,7 +191,7 @@ def test_endpoint_streams_and_limits(archive):
         assert client.post("/api/live", json={**body, **bad}).status_code == 422
     r = client.post("/api/live", json=body)
     lines = [json.loads(x) for x in r.text.splitlines()]
-    assert r.status_code == 200 and lines[0]["type"] == "server" and lines[-1]["type"] == "ask"
+    assert r.status_code == 200 and lines[0]["type"] == "server" and lines[-1]["type"] == "route"
     server._recent["testclient"].extend([server.time.monotonic()] * server.PER_MINUTE)
     assert client.post("/api/live", json=body).status_code == 429
     server._recent.clear()
@@ -188,8 +211,8 @@ def test_getting_ready_opens_the_archive_once(archive, monkeypatch):
 
 def test_the_day_keeps_off_flooded_roads(archive):
     events = list(live.analyse(LAT, LON, date(2026, 7, 16), 1000))
-    server._recent.clear()
-    r = TestClient(server.app).post("/api/route", json={"lat": LAT, "lon": LON, "grid": events[-1]["grid"], "elements": town()}).json()
+    r = events[-1]
+    assert 71 < r["road_km"] < 73                 # 18 roads of 4 km, joined across the tile edges
     assert 0 < len(r["stops"]) <= r["doubt"] < len(r["units"]) == 25 and r["minutes"] <= r["day"] and r["checks"] == 12 * len(r["stops"])
     # the flooded strip covers x -600 to +600 m and cuts the grid in two, so the drive stays on one side of it
     x = lambda points: np.array([Transformer.from_crs(4326, CODE, always_xy=True).transform(lo, la)[0] - X for la, lo in points])
@@ -200,19 +223,12 @@ def test_the_day_keeps_off_flooded_roads(archive):
     assert calls[0] == "above" and calls[-2] == calls[2] == "below"
 
 
-def test_the_route_endpoint_refuses_what_is_not_a_map_or_roads(archive):
-    server._recent.clear()
-    client = TestClient(server.app)
-    ask = list(live.analyse(LAT, LON, date(2026, 7, 16), 1000))[-1]
-    body = {"lat": LAT, "lon": LON, "grid": ask["grid"], "elements": town()}
-    big = {**ask["grid"], "pixels": __import__("base64").b64encode(zlib.compress(bytes(10_000_000))).decode()}
-    for bad in ({"grid": big}, {"grid": {**ask["grid"], "pixels": "x"}}, {"grid": {**ask["grid"], "code": "EPSG:4326"}},
-                {"elements": [{"type": "node"}]}, {"elements": [{}]}, {"lat": 60}):
-        assert client.post("/api/route", json={**body, **bad}).status_code == 422, bad
-    server._recent.clear()
-    assert client.post("/api/route", json=body).json()["stops"]
-    assert "No mapped roads" in client.post("/api/route", json={**body, "elements": []}).json()["note"]
-    assert server._running.acquire(blocking=False) and not server._running.release()
+def test_the_answer_stands_when_the_road_map_is_down(archive):
+    archive["no roads"] = True
+    events = list(live.analyse(LAT, LON, date(2026, 7, 16), 1000))
+    assert [e["type"] for e in events if e["type"] in ("answer", "error", "route")] == ["answer", "route"]
+    assert "road map" in events[-1]["problem"]
+    assert [e["state"] for e in events if e["type"] == "layer" and e["n"] == 4] == ["start", "failed"]
 
 
 def test_older_images_that_give_their_projection_as_a_number(archive):

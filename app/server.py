@@ -19,7 +19,6 @@ import pathlib
 import sqlite3
 import threading
 import time
-import zlib
 from collections import deque
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -152,39 +151,6 @@ def live_field(spot: Spot, request: Request):
         raise HTTPException(429, "Busy. Try again in a few seconds.", {"Retry-After": "5"})
 
     return stream(lambda live, begin: live.analyse(spot.lat, spot.lon, spot.day, spot.size_m, begin), _running.release)
-
-
-class Grid(BaseModel):
-    west: float = Field(ge=0, le=1_000_000)
-    north: float = Field(ge=0, le=10_000_000)
-    code: str = Field(pattern=r"^EPSG:326(4[2-7])$")        # the map zones that cover India
-    pixels: str = Field(max_length=200_000)
-
-
-class Trip(BaseModel):
-    lat: float = Field(ge=6, le=38)
-    lon: float = Field(ge=67, le=98)
-    grid: Grid
-    elements: list[dict] = Field(max_length=60_000)          # OpenStreetMap nodes and ways
-
-
-@app.post("/api/route")
-def live_route(trip: Trip, request: Request):
-    """Layer 4: the drive, from the flood map /api/live made and the roads the browser read. Nothing is stored."""
-    allow("route " + (request.headers.get("x-real-ip") or (request.client.host if request.client else "?")))
-    if not _running.acquire(blocking=False):
-        raise HTTPException(429, "Busy. Try again in a few seconds.", {"Retry-After": "5"})
-    try:
-        begin = time.perf_counter()
-        import live
-        import route
-        try:
-            day = route.plan(*route.unpack(trip.grid.model_dump()), trip.lat, trip.lon, trip.elements, live.share_sd(1000))
-        except (KeyError, TypeError, ValueError, IndexError, OverflowError, zlib.error):
-            raise HTTPException(422, "These roads could not be read.")
-        return {**day, "ms": round(1000 * (time.perf_counter() - begin), 1)}
-    finally:
-        _running.release()
 
 
 @app.get("/api/today")

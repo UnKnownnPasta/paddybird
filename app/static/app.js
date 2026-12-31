@@ -21,7 +21,7 @@ const map = L.map("map", { zoomControl: false, attributionControl: false, zoomSn
 L.control.attribution({ prefix: false }).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 17, className: "streets", attribution: "© OpenStreetMap contributors" }).addTo(map);
 const satellite = L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg", { maxZoom: 17, maxNativeZoom: 14,
-  attribution: "Sentinel-2 cloudless (s2maps.eu) by EOX, contains modified Copernicus Sentinel data 2025" });
+  attribution: "Sentinel-2 cloudless (s2maps.eu) by EOX, contains modified Copernicus Sentinel data 2025. Roads: OpenFreeMap © OpenMapTiles" });
 const drawn = L.layerGroup().addTo(map);
 const far = L.layerGroup();                 // dots that stand in for units too small to see
 const me = L.circleMarker([0, 0], { radius: 8, color: "#fff", weight: 3, fillColor: "#111", fillOpacity: 1 });
@@ -128,7 +128,6 @@ function take(r, e) {
   if (e.type === "image") { r.images[e.name] = e; overlay(e); }
   if (e.type === "error") fail(r, e.message);
   if (e.type === "answer") { r.answer = e; r.total = performance.now() - r.start; r.field.setStyle({ dashArray: null }); }
-  if (e.type === "ask") r.ask = { ...e, from: performance.now() - e.at };       // `from` lines this clock up with the server's
   if (e.type === "route") { r.route = e; if (e.units) drive(e); }
 }
 
@@ -166,7 +165,6 @@ async function analyse(at) {
     if (!res.ok) { const d = (await res.json().catch(() => ({}))).detail; throw new Error(typeof d === "string" ? d : "Pick a field in India and a day up to today."); }
     await listen(r, res);
     if (r === run && !r.answer && !r.error) fail(r, "The connection dropped. Tap again.");
-    if (r === run && r.ask) await trip(r);
     if (r.answer && !r.route) lost(r);
   } catch (e) {
     if (r !== run) return;
@@ -175,36 +173,7 @@ async function analyse(at) {
   clearInterval(r.clock);
   if (r === run) panel();
 }
-function lost(r, problem = "The connection dropped. Tap again for a route.") { r.begun = {}; r.layers[4] = { state: "failed" }; r.route = { problem }; }
-
-// Layer 4: the browser reads the roads, because the public road server does not answer cloud servers, and the planner
-// gets them together with the flood map. Roads of a place are kept, so a new date or size does not ask again.
-const roads = new Map(), pause = (t) => new Promise((done) => setTimeout(done, t));
-async function trip(r) {
-  const now = () => performance.now() - r.ask.from, place = r.at.lat + "," + r.at.lng;
-  const begin = (name) => { const at = now(); take(r, { type: "begin", layer: 4, name, at }); panel(); return (more) => take(r, { type: "step", layer: 4, name, at, ms: now() - at, wait: 0, ...more }); };
-  try {
-    if (!roads.has(place)) {
-      const done = begin("Roads"), t = now();
-      const ask = () => fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: new URLSearchParams({ data: r.ask.query }), signal: AbortSignal.any([r.stop.signal, AbortSignal.timeout(15000)]) });
-      let res = await ask();
-      if (res.status === 429 || res.status === 504) { await pause(2000); res = await ask(); }
-      const wait = now() - t, found = res.ok ? await res.json() : { remark: "busy" };
-      if (found.remark) { if (r === run) lost(r, "The road map is busy. Tap again for a route."); return; }
-      roads.set(place, found.elements.map((x) => x.type === "node" ? { type: "node", id: x.id, lon: x.lon, lat: x.lat } : { type: "way", id: x.id, nodes: x.nodes, tags: { highway: x.tags.highway } }));
-      done({ wait });
-    }
-    const done = begin("Plan");
-    const res = await fetch("/api/route", { method: "POST", signal: r.stop.signal, headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lat: r.at.lat, lon: r.at.lng, grid: r.ask.grid, elements: roads.get(place) }) });
-    if (!res.ok) { if (r === run) lost(r, "No route this time. Tap again."); return; }
-    const plan = await res.json();
-    if (r !== run) return;
-    done({ wait: Math.max(0, now() - r.begun.Plan.at - plan.ms) });
-    take(r, { type: "layer", n: 4, state: "done", at: now() });
-    take(r, plan);
-  } catch { if (r === run && !r.stop.signal.aborted) lost(r, "The road map did not answer. Tap again for a route."); }
-}
+function lost(r) { r.begun = {}; r.layers[4] = { state: "failed" }; r.route = { problem: "The connection dropped. Tap again for a route." }; }
 
 // Layer 4 on the map: every square's call, the roads the flood map closes, the drive and its stops in order
 function drive(e) {
@@ -215,7 +184,7 @@ function drive(e) {
   if (e.line.length) { line(e.line, "#fff", 7); line(e.line, "#111", 4); }
   const mark = (at, className, html, size) => L.marker(at, { ...still, keyboard: false, icon: L.divIcon({ className, html, iconSize: [size, size] }) }).addTo(drawn);
   mark(e.start, "start", "", 18);
-  e.stops.forEach((s, i) => mark([s.lat, s.lon], "stop r0", String(i + 1), 24));
+  e.stops.forEach((s, i) => mark(s.at, "stop r0", String(i + 1), 24));
   run.field.bringToFront();
 }
 

@@ -2,13 +2,14 @@
 
 The planner is the paper's own (layers/, copies of notebooks/paddybird): Algorithm 2 scores a visit by the expected drop
 in wrong calls, Algorithm 3 adds the visit with the most gain per extra minute that still fits the day. The roads are
-OpenStreetMap's and their flooding is read off the live flood map. There is no real officer: the day starts on the
-nearest open road to the tap.
+OpenStreetMap's, read from OpenFreeMap's vector tiles, and their flooding is read off the live flood map. There is no
+real officer: the day starts on the nearest open road to the tap.
 """
-import base64
-import zlib
+import math
 
 import numpy as np
+import shapely
+from pyproj import Transformer
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
@@ -20,66 +21,110 @@ CHECKS, CHECK_MIN, DAY_MIN = 12, 1.5, 240       # notebook 04's day
 CLOSE, SLOW = 0.7, 4.0                          # notebook 04's tuned planner (layer4/tuning.json)
 DOUBT = 0.10                                    # a square is worth a visit when its call is under 90% sure. The app's own rule
 WORST_PX = 5                                    # a road is as wet as its wettest 100 m
-QUERY = '[out:json][timeout:10];way["highway"~"^(%s)$"]({},{},{},{});(._;>;);out body;' % "|".join(roads.DRIVABLE)
+ZOOM = 14                                       # the most detailed tiles, about 2.4 km across
+# the tiles put small roads in one class, which gets the speed of an unnamed road (20 km/h)
+CLASSES = {k: k for k in ("motorway", "trunk", "primary", "secondary", "tertiary", "service", "track")} | {"minor": "road"}
 
 
-SIDE = 256                                      # the flood map is 256 x 256 pixels of 20 m
+# ---------------------------------------------------------------- roads
+def tiles_over(w, s, e, n):
+    x = lambda lon: int((lon + 180) / 360 * 2 ** ZOOM)
+    y = lambda lat: int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * 2 ** ZOOM)
+    return [(i, j) for i in range(x(w), x(e) + 1) for j in range(y(n), y(s) + 1)]
 
 
-def pack(flood, use, west, north, code):
-    """The flood map as one line of text, to go to the browser and back with the roads."""
-    planes = np.stack([np.round(np.nan_to_num(flood) * 250), use]).astype(np.uint8)
-    return dict(west=float(west), north=float(north), code=code, pixels=base64.b64encode(zlib.compress(planes.tobytes(), 6)).decode())
+def _fields(b):
+    """(field number, value) pairs of a protobuf message. Values are numbers or bytes."""
+    at = 0
+
+    def number():
+        nonlocal at
+        value = shift = 0
+        while True:
+            byte = b[at]
+            at += 1
+            value |= (byte & 127) << shift
+            if byte < 128:
+                return value
+            shift += 7
+
+    while at < len(b):
+        key = number()
+        kind = key & 7
+        if kind == 0:
+            yield key >> 3, number()
+            continue
+        size = number() if kind == 2 else {1: 8, 5: 4}[kind]
+        yield key >> 3, b[at:at + size]
+        at += size
 
 
-def unpack(grid):
-    size = 2 * SIDE * SIDE
-    raw = zlib.decompressobj().decompress(base64.b64decode(grid["pixels"]), size + 1)       # never more than a map's worth
-    if len(raw) != size:
-        raise ValueError("not a flood map")
-    flood, use = np.frombuffer(raw, np.uint8).reshape(2, SIDE, SIDE)
-    return np.minimum(flood / 250, 1), use > 0, grid["west"], grid["north"], grid["code"]
-
-
-def road_shapes(kept, elements):
-    """{(u, v): [[lat, lon], ...]} for each graph edge. The graph keeps only junctions (`kept`, OpenStreetMap id to
-    graph id); this walks the OpenStreetMap ways between them to get the bends back."""
-    pos = {x["id"]: [round(x["lat"], 5), round(x["lon"], 5)] for x in elements if x["type"] == "node"}
-    near = {}
-    for way in elements:
-        for a, b in zip(way.get("nodes", []), way.get("nodes", [])[1:]):
-            near.setdefault(a, set()).add(b)
-            near.setdefault(b, set()).add(a)
-    length = lambda line: sum(np.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(line, line[1:]))
-    shapes = {}
-    for start in kept:
-        for first in near.get(start, ()):
-            path = [start, first]
-            while path[-1] not in kept:
-                onward = near[path[-1]] - {path[-2]}
-                if len(onward) != 1:
-                    break
-                path.append(onward.pop())
-            if path[-1] in kept:
-                key, line = (kept[start], kept[path[-1]]), [pos[p] for p in path]
-                if key not in shapes or length(line) < length(shapes[key]):
-                    shapes[key] = line
-    return shapes
-
-
-def inside(elements, seen):
-    """Cuts each road to the parts whose points are on the flood map."""
-    out = [x for x in elements if x["type"] == "node"]
-    for way in (x for x in elements if x["type"] == "way"):
-        part = []
-        for node in way["nodes"] + [None]:
-            if node in seen:
-                part.append(node)
-            else:
-                if len(part) > 1:
-                    out.append({**way, "nodes": part})
-                part = []
+def _numbers(b):
+    out, value, shift = [], 0, 0
+    for byte in b:
+        value |= (byte & 127) << shift
+        shift += 7
+        if byte < 128:
+            out.append(value)
+            value = shift = 0
     return out
+
+
+def read_tile(b, x, y):
+    """Roads in one vector tile, cut at its edge: [(class, longitudes, latitudes)]."""
+    found = []
+    for layer in (v for k, v in _fields(b) if k == 3):
+        parts = list(_fields(layer))
+        if next(v for k, v in parts if k == 1) != b"transportation":
+            continue
+        keys = [v.decode() for k, v in parts if k == 3]
+        values = [next(((v.decode() if isinstance(v, bytes) else v) for _, v in _fields(m)), None) for k, m in parts if k == 4]
+        extent = next((v for k, v in parts if k == 5), 4096)
+        for feature in (dict(_fields(v)) for k, v in parts if k == 2):
+            tags = _numbers(feature.get(2, b""))
+            road = CLASSES.get({keys[a]: values[c] for a, c in zip(tags[::2], tags[1::2])}.get("class"))
+            if feature.get(3) != 2 or not road:
+                continue
+            code, i, px, py, lines = _numbers(feature[4]), 0, 0, 0, []
+            while i < len(code):
+                move, count = code[i] & 7, code[i] >> 3
+                i += 1
+                for _ in range(count):
+                    px, py = px + (code[i] >> 1 ^ -(code[i] & 1)), py + (code[i + 1] >> 1 ^ -(code[i + 1] & 1))
+                    i += 2
+                    lines.append([(px, py)]) if move == 1 else lines[-1].append((px, py))
+            for line in shapely.get_parts(shapely.clip_by_rect([shapely.LineString(a) for a in lines if len(a) > 1], 0, 0, extent, extent)):
+                xy = shapely.get_coordinates(line) / extent + (x, y)
+                found.append((road, xy[:, 0] / 2 ** ZOOM * 360 - 180, np.degrees(np.arctan(np.sinh(math.pi * (1 - 2 * xy[:, 1] / 2 ** ZOOM))))))
+    return found
+
+
+def network(lines, n):
+    """Junctions and the roads between them, from [(class, (column, row) points)]: (junction points, edges, edge lines).
+    Roads that touch or cross are joined, 2 m gaps are closed, and only the largest connected network is kept."""
+    kind = [k for k, _ in lines]
+    whole = shapely.clip_by_rect([shapely.LineString(p) for _, p in lines], 0, 0, n - 1, n - 1)
+    ends = shapely.get_coordinates([shapely.get_point(p, k) for p in shapely.get_parts(whole) for k in (0, -1)])
+    if not len(ends):
+        return np.empty((0, 2)), [], []
+    joined = shapely.union_all(shapely.snap(shapely.union_all(whole), shapely.MultiPoint(np.unique(ends, axis=0)), 0.1))
+    parts = [p for p in shapely.get_parts(joined) if p.geom_type == "LineString"]
+    middle = shapely.line_interpolate_point(parts, 0.5, normalized=True)
+    source = shapely.STRtree(whole).nearest(middle)
+    tips = np.array([shapely.get_coordinates(p)[[0, -1]] for p in parts]).reshape(-1, 2).round(2)
+    spot, which = np.unique(tips, axis=0, return_inverse=True)
+    pairs = np.sort(which.reshape(-1, 2), axis=1)
+    _, group = connected_components(coo_matrix((np.ones(len(pairs)), pairs.T), shape=(len(spot),) * 2), directed=False)
+    main = group == np.bincount(group).argmax()
+    new, best = np.cumsum(main) - 1, {}
+    for (u, v), part, s in zip(pairs.tolist(), parts, source):
+        if u == v or not main[u]:
+            continue
+        km = part.length * 0.02
+        minutes = 60 * km / roads._speed(kind[s])
+        if (u, v) not in best or minutes < best[u, v][0]["base_min"]:         # the graph keeps one road per pair
+            best[u, v] = dict(u=int(new[u]), v=int(new[v]), length_km=km, base_min=minutes), shapely.get_coordinates(part), tuple(spot[u]) == tuple(shapely.get_coordinates(part)[0].round(2))
+    return spot[main], [e for e, _, _ in best.values()], [p if forward else p[::-1] for _, p, forward in best.values()]
 
 
 def wettest(line, flood):
@@ -90,10 +135,10 @@ def wettest(line, flood):
     return float(p.mean() if len(p) <= WORST_PX else np.convolve(p, np.ones(WORST_PX) / WORST_PX, "valid").max())
 
 
-def plan(flood, use, west, north, code, lat, lon, elements, sd):
+# ---------------------------------------------------------------- the day
+def plan(flood, use, west, north, code, lat, lon, sd, find_roads):
     """The day as a plain dict, or a `note` saying why there is nothing to drive to. `flood` is the score per 20 m pixel, `use` the
-    pixels to count. Without `elements` (the roads) it returns only such a note, or None when roads are needed."""
-    from pyproj import Transformer              # here, because build_data.py uses this file without it
+    pixels to count. `find_roads` is called only when some square is in doubt, and returns what read_tile does."""
     n = flood.shape[0]
     to_grid = Transformer.from_crs(4326, code, always_xy=True)
     to_earth = Transformer.from_crs(code, 4326, always_xy=True)
@@ -123,31 +168,19 @@ def plan(flood, use, west, north, code, lat, lon, elements, sd):
     doubt = wrong > DOUBT
     if not doubt.any():
         return dict(type="route", units=calls, note="No visit needed. Every square is a clear call.")
-    if elements is None:
-        return None
 
-    points = [x for x in elements if x["type"] == "node"]
-    if not points:
+    lines = [(k, pixel(lo, la)) for k, lo, la in find_roads()]
+    spot, edges, shapes = network(lines, n) if lines else ([], [], [])
+    if not edges:
         return dict(type="route", units=calls, note="No mapped roads here.")
-    at = pixel([x["lon"] for x in points], [x["lat"] for x in points])
-    ok = ((at >= 0) & (at < n - 1)).all(1)
-    grid = {x["id"]: p for x, p, k in zip(points, at, ok) if k}
-    elements = inside(elements, grid)
-    try:
-        nodes, edges = roads.graph_from_overpass({"elements": elements}, (lon, lat, lon, lat))
-    except ValueError:
-        return dict(type="route", units=calls, note="No mapped roads here.")
-    shape = road_shapes({x["osm_id"]: x["node_id"] for x in nodes}, elements)
     ends = np.array([(e["u"], e["v"]) for e in edges])
-    spot = np.array([grid[x["osm_id"]] for x in nodes])
-    lines = [shape[u, v] for u, v in ends.tolist()]
-    cut = np.cumsum([len(x) for x in lines])[:-1]
-    flat = np.array([p for x in lines for p in x])
-    wet = np.array([wettest(np.clip(x, 0, n - 1), flood) for x in np.split(pixel(flat[:, 1], flat[:, 0]), cut)])
+    shape = {(e["u"], e["v"]): earth(*p.T) for e, p in zip(edges, shapes)}
+    shape |= {(v, u): line[::-1] for (u, v), line in shape.items()}
+    wet = np.array([wettest(p, flood) for p in shapes])
 
     # start on the largest stretch of open road, as near the tap as it comes
     shut = wet >= CLOSE
-    _, part = connected_components(coo_matrix((np.ones((~shut).sum()), ends[~shut].T), shape=(len(nodes),) * 2), directed=False)
+    _, part = connected_components(coo_matrix((np.ones((~shut).sum()), ends[~shut].T), shape=(len(spot),) * 2), directed=False)
     home = np.flatnonzero(part == np.bincount(part).argmax())
     far = lambda ids, p: np.hypot(*(spot[ids] - p).T)
     depot = home[far(home, pixel(lon, lat)).argmin()]
@@ -173,12 +206,11 @@ def plan(flood, use, west, north, code, lat, lon, elements, sd):
     clock, here, stops = 0.0, 0, []
     for v in order:
         clock += D[here, v + 1]
-        node = nodes[region["unit_node"][v]]
-        stops.append(dict(lat=node["lat"], lon=node["lon"], unit=int(v), minute=round(float(clock)), dry=int(visit[v][0]), flooded=int(visit[v][1])))
+        stops.append(dict(at=earth(*spot[[door[v]]].T)[0], unit=int(v), minute=round(float(clock)), dry=int(visit[v][0]), flooded=int(visit[v][1])))
         clock += service[v]
         here = v + 1
     km = np.array([e["length_km"] for e in edges])
-    return dict(type="route", start=[nodes[depot]["lat"], nodes[depot]["lon"]], stops=stops, line=line, closed=[lines[i] for i in np.flatnonzero(shut)],
+    return dict(type="route", start=earth(*spot[[depot]].T)[0], stops=stops, line=line, closed=[shape[u, v] for u, v in ends[shut].tolist()],
                 units=calls, doubt=int(doubt.sum()),
                 minutes=round(float(clock + D[here, 0])), drive=round(float(clock + D[here, 0] - service[order].sum())), checks=CHECKS * len(order), day=DAY_MIN, visit=CHECKS * CHECK_MIN,
                 road_km=round(float(km.sum()), 1), closed_km=round(float(km[shut].sum()), 1), cut_off=int(doubt.sum() - np.isfinite(D[0, 1 + near]).sum()), usual_blocked=len(crossed),
