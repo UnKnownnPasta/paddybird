@@ -128,7 +128,8 @@ function take(r, e) {
   if (e.type === "image") { r.images[e.name] = e; overlay(e); }
   if (e.type === "error") fail(r, e.message);
   if (e.type === "answer") { r.answer = e; r.total = performance.now() - r.start; r.field.setStyle({ dashArray: null }); }
-  if (e.type === "route") { r.route = e; if (!e.problem) drive(e); }
+  if (e.type === "ask") r.ask = { ...e, from: performance.now() - e.at };       // `from` lines this clock up with the server's
+  if (e.type === "route") { r.route = e; if (e.units) drive(e); }
 }
 
 function fail(r, message) {
@@ -165,6 +166,7 @@ async function analyse(at) {
     if (!res.ok) { const d = (await res.json().catch(() => ({}))).detail; throw new Error(typeof d === "string" ? d : "Pick a field in India and a day up to today."); }
     await listen(r, res);
     if (r === run && !r.answer && !r.error) fail(r, "The connection dropped. Tap again.");
+    if (r === run && r.ask) await trip(r);
     if (r.answer && !r.route) lost(r);
   } catch (e) {
     if (r !== run) return;
@@ -173,12 +175,42 @@ async function analyse(at) {
   clearInterval(r.clock);
   if (r === run) panel();
 }
-function lost(r) { r.begun = {}; r.layers[4] = { state: "failed" }; r.route = { problem: "The connection dropped. Tap again for a route." }; }
+function lost(r, problem = "The connection dropped. Tap again for a route.") { r.begun = {}; r.layers[4] = { state: "failed" }; r.route = { problem }; }
+
+// Layer 4: the browser reads the roads, because the public road server does not answer cloud servers, and the planner
+// gets them together with the flood map. Roads of a place are kept, so a new date or size does not ask again.
+const roads = new Map(), pause = (t) => new Promise((done) => setTimeout(done, t));
+async function trip(r) {
+  const now = () => performance.now() - r.ask.from, place = r.at.lat + "," + r.at.lng;
+  const begin = (name) => { const at = now(); take(r, { type: "begin", layer: 4, name, at }); panel(); return (more) => take(r, { type: "step", layer: 4, name, at, ms: now() - at, wait: 0, ...more }); };
+  try {
+    if (!roads.has(place)) {
+      const done = begin("Roads"), t = now();
+      const ask = () => fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: new URLSearchParams({ data: r.ask.query }), signal: AbortSignal.any([r.stop.signal, AbortSignal.timeout(15000)]) });
+      let res = await ask();
+      if (res.status === 429 || res.status === 504) { await pause(2000); res = await ask(); }
+      const wait = now() - t, found = res.ok ? await res.json() : { remark: "busy" };
+      if (found.remark) { if (r === run) lost(r, "The road map is busy. Tap again for a route."); return; }
+      roads.set(place, found.elements.map((x) => x.type === "node" ? { type: "node", id: x.id, lon: x.lon, lat: x.lat } : { type: "way", id: x.id, nodes: x.nodes, tags: { highway: x.tags.highway } }));
+      done({ wait });
+    }
+    const done = begin("Plan");
+    const res = await fetch("/api/route", { method: "POST", signal: r.stop.signal, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lat: r.at.lat, lon: r.at.lng, grid: r.ask.grid, elements: roads.get(place) }) });
+    if (!res.ok) { if (r === run) lost(r, "No route this time. Tap again."); return; }
+    const plan = await res.json();
+    if (r !== run) return;
+    done({ wait: Math.max(0, now() - r.begun.Plan.at - plan.ms) });
+    take(r, { type: "layer", n: 4, state: "done", at: now() });
+    take(r, plan);
+  } catch { if (r === run && !r.stop.signal.aborted) lost(r, "The road map did not answer. Tap again for a route."); }
+}
 
 // Layer 4 on the map: every square's call, the roads the flood map closes, the drive and its stops in order
 function drive(e) {
   const still = { interactive: false }, line = (at, color, weight) => L.polyline(at, { color, weight, ...still }).addTo(drawn);
   for (const u of e.units) L.polygon(u.ring, { color: COLOR[u.call], weight: 2, fill: false, ...still }).addTo(drawn);
+  if (e.note) return run.field.bringToFront();
   line(e.closed, "#fff", 6); line(e.closed, "#e6003d", 3);
   if (e.line.length) { line(e.line, "#fff", 7); line(e.line, "#111", 4); }
   const mark = (at, className, html, size) => L.marker(at, { ...still, keyboard: false, icon: L.divIcon({ className, html, iconSize: [size, size] }) }).addTo(drawn);
@@ -282,14 +314,14 @@ function curve(a) {
 
 // Layer 4: the officer's day. Each block is a stop, the gaps are driving
 function shift(e) {
-  const W = 420, H = 46, ok = e && !e.problem, day = ok ? e.day : 240, x = (m) => W * m / day;
+  const W = 420, H = 46, ok = e && !e.problem && !e.note, day = ok ? e.day : 240, x = (m) => W * m / day;
   $("lines").hidden = $("trip").hidden = !ok;
-  if (e?.problem) return $("shift").replaceChildren(el("p", {}, e.problem));
+  if (e && !ok) return $("shift").replaceChildren(el("p", {}, e.problem ?? e.note));
   chart("shift", ok ? `${e.stops.length} stops in ${e.minutes} minutes, ${e.drive} of them driving` : "Not planned yet", W, H, shape("rect", { x: 0, y: 0, width: W, height: 26, class: "axis" }),
     ...(ok ? e.stops : []).flatMap((s, i) => { const t = word(x(s.minute + e.visit / 2), 17, i + 1); t.setAttribute("class", "no"); return [shape("rect", { x: x(s.minute), y: 0, width: x(e.visit), height: 26 }), t]; }),
     word(0, H - 4, "0", "start"), word(W / 2, H - 4, day / 120 + " h"), word(W, H - 4, day / 60 + " h", "end"));
-  if (ok) $("trip").replaceChildren(...table([["Stops", e.stops.length + " of " + e.units.length + " squares"], ["Field checks", e.checks], ["Driving", e.drive + " min"],
-    ["Roads flooded", e.closed_km + " of " + e.road_km + " km"], ["Squares out of reach", e.cut_off], ["Flooded roads the usual route hits", e.usual_blocked],
+  if (ok) $("trip").replaceChildren(...table([["Stops", e.stops.length], ["Squares in doubt", e.doubt + " of " + e.units.length], ["Field checks", e.checks], ["Driving", e.drive + " min"],
+    ["Roads flooded", e.closed_km + " of " + e.road_km + " km"], ["In doubt, out of reach", e.cut_off], ["Flooded roads the usual route hits", e.usual_blocked],
     ["Wrong calls expected now", e.wrong_before.toFixed(1)], ["After the checks", e.wrong_after.toFixed(1)]]));
 }
 

@@ -31,7 +31,7 @@ The panel is laid out before anything runs, one card per layer, and each card st
 | 1 Data | Finds the two radar dates, reads four radar images and the cropland map, puts them on one 20 m grid in decibels |
 | 2 Map | Layer 2's predictor 1. Shows the flood map, and the brightness of the pixels with the line below which they count as water |
 | 3 Estimate | The flooded share, the call against 25% and the chance the call is right, with a receipt. No field checks, so this is the raw map call, not layer 3's full estimator |
-| 4 Route | Splits the 5 km around the tap into 25 squares of 1 km, reads the OpenStreetMap roads, closes the ones the flood map shows under water, and plans one officer's 4 hour day with layer 4's own code (`app/layers/`, copies that `build_data.py` refreshes): the visits with the largest expected drop in wrong calls per extra minute. Comes after the answer and never delays it |
+| 4 Route | Splits the 5 km around the tap into 25 squares of 1 km. If every call is 90% sure or more, or there is no cropland, it says no visit is needed. Otherwise the browser reads the OpenStreetMap roads and `POST /api/route` closes the ones the flood map shows under water, and plans one officer's 4 hour day with layer 4's own code (`app/layers/`, copies that `build_data.py` refreshes): the doubtful squares with the largest expected drop in wrong calls per extra minute. Comes after the answer and never delays it |
 
 Measured on the live site on 2026-12-30 from one laptop in India, six fields: 0.9 to 2.6 s for the whole answer, the slowest being a cold start. Each run reads about 14 MB out of about 7.5 GB.
 
@@ -44,7 +44,7 @@ What the answer rests on:
 - Not everything is flooded. On 2026-12-31, 30 random places in ten farming regions were run for three dates: 0 of 30 were called flooded on 31 May, 3 of 30 on 15 August and 3 of 30 on 30 December. Nobody has checked these on the ground. One of them, in the Rajasthan desert in December, is very likely a false alarm: dry sand is as dark as water in radar.
 - In the route, the roads and their flooding are real and live. The officer is not: the day starts on the nearest open road to the tap. A road counts as flooded when its wettest 100 m scores 0.7 or more, so a raised road beside water can be closed by mistake. How well this works on real roads has not been measured. The paper's routing results are on a simulated flood.
 - "Wrong calls expected" is the planner's own estimate, not a measured result.
-- Roads come from the public Overpass server, which refuses when it is busy. The app asks once more, then shows the answer without a route.
+- Roads come from the public Overpass server. It does not answer cloud servers such as Vercel's, so the visitor's browser asks it directly, and it sees the box around the field. When it is busy the page asks once more, then shows the answer without a route.
 - Limits: India only, 10 fields a minute per address and 4 at once in each server process.
 
 ## First deployment

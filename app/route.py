@@ -5,6 +5,9 @@ in wrong calls, Algorithm 3 adds the visit with the most gain per extra minute t
 OpenStreetMap's and their flooding is read off the live flood map. There is no real officer: the day starts on the
 nearest open road to the tap.
 """
+import base64
+import zlib
+
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -15,8 +18,27 @@ from layers import allocation, roads, routing
 UNIT_PX, ACROSS = 50, 5                         # 5 x 5 squares of 1 km, in 20 m pixels
 CHECKS, CHECK_MIN, DAY_MIN = 12, 1.5, 240       # notebook 04's day
 CLOSE, SLOW = 0.7, 4.0                          # notebook 04's tuned planner (layer4/tuning.json)
+DOUBT = 0.10                                    # a square is worth a visit when its call is under 90% sure. The app's own rule
 WORST_PX = 5                                    # a road is as wet as its wettest 100 m
 QUERY = '[out:json][timeout:10];way["highway"~"^(%s)$"]({},{},{},{});(._;>;);out body;' % "|".join(roads.DRIVABLE)
+
+
+SIDE = 256                                      # the flood map is 256 x 256 pixels of 20 m
+
+
+def pack(flood, use, west, north, code):
+    """The flood map as one line of text, to go to the browser and back with the roads."""
+    planes = np.stack([np.round(np.nan_to_num(flood) * 250), use]).astype(np.uint8)
+    return dict(west=float(west), north=float(north), code=code, pixels=base64.b64encode(zlib.compress(planes.tobytes(), 6)).decode())
+
+
+def unpack(grid):
+    size = 2 * SIDE * SIDE
+    raw = zlib.decompressobj().decompress(base64.b64decode(grid["pixels"]), size + 1)       # never more than a map's worth
+    if len(raw) != size:
+        raise ValueError("not a flood map")
+    flood, use = np.frombuffer(raw, np.uint8).reshape(2, SIDE, SIDE)
+    return np.minimum(flood / 250, 1), use > 0, grid["west"], grid["north"], grid["code"]
 
 
 def road_shapes(kept, elements):
@@ -69,32 +91,14 @@ def wettest(line, flood):
 
 
 def plan(flood, use, west, north, code, lat, lon, elements, sd):
-    """The day as a plain dict, or a `problem` in words. `flood` is the score per 20 m pixel, `use` the pixels to count."""
+    """The day as a plain dict, or a `note` saying why there is nothing to drive to. `flood` is the score per 20 m pixel, `use` the
+    pixels to count. Without `elements` (the roads) it returns only such a note, or None when roads are needed."""
     from pyproj import Transformer              # here, because build_data.py uses this file without it
     n = flood.shape[0]
     to_grid = Transformer.from_crs(4326, code, always_xy=True)
     to_earth = Transformer.from_crs(code, 4326, always_xy=True)
     pixel = lambda lo, la: (lambda x, y: np.stack([(np.asarray(x) - west) / 20, (north - np.asarray(y)) / 20], -1))(*to_grid.transform(lo, la))
     earth = lambda c, r: [[round(float(b), 5), round(float(a), 5)] for a, b in zip(*to_earth.transform(west + 20 * np.asarray(c, float), north - 20 * np.asarray(r, float)))]
-
-    points = [x for x in elements if x["type"] == "node"]
-    if not points:
-        return dict(type="route", problem="No mapped roads here.")
-    at = pixel([x["lon"] for x in points], [x["lat"] for x in points])
-    ok = ((at >= 0) & (at < n - 1)).all(1)
-    grid = {x["id"]: p for x, p, k in zip(points, at, ok) if k}
-    elements = inside(elements, grid)
-    try:
-        nodes, edges = roads.graph_from_overpass({"elements": elements}, (lon, lat, lon, lat))
-    except ValueError:
-        return dict(type="route", problem="No mapped roads here.")
-    shape = road_shapes({x["osm_id"]: x["node_id"] for x in nodes}, elements)
-    ends = np.array([(e["u"], e["v"]) for e in edges])
-    spot = np.array([grid[x["osm_id"]] for x in nodes])
-    lines = [shape[u, v] for u, v in ends.tolist()]
-    cut = np.cumsum([len(x) for x in lines])[:-1]
-    flat = np.array([p for x in lines for p in x])
-    wet = np.array([wettest(np.clip(x, 0, n - 1), flood) for x in np.split(pixel(flat[:, 1], flat[:, 0]), cut)])
 
     # the squares, their share and call as in layer 3, and what a visit is worth
     a = (n - UNIT_PX * ACROSS) // 2
@@ -106,7 +110,7 @@ def plan(flood, use, west, north, code, lat, lon, elements, sd):
         if len(p) >= 25:                        # under 1 ha of cropland there is nothing to check
             units.append(dict(p=p, mid=(c + UNIT_PX / 2, r + UNIT_PX / 2), ring=earth([c, c + UNIT_PX, c + UNIT_PX, c], [r, r, r + UNIT_PX, r + UNIT_PX])))
     if not units:
-        return dict(type="route", problem="No cropland to check here.")
+        return dict(type="route", units=[], note="No cropland to check here.")
     P = [u["p"] for u in units]
     survey = allocation.StratSurvey(P, [p > 0.5 for p in P], (0, 0), tool.M, tool.TAU, np.random.default_rng(0))
     survey.pi = np.array([[p[p <= 0.5].mean() if (p <= 0.5).any() else 0, p[p > 0.5].mean() if (p > 0.5).any() else 0] for p in P])
@@ -115,6 +119,31 @@ def plan(flood, use, west, north, code, lat, lon, elements, sd):
     after = survey.var_h(visit, survey.p()).sum(1)
     gain = allocation.lookahead_gain(share - tool.TAU, np.full(len(P), sd ** 2), np.minimum(after, sd ** 2))
     wrong = allocation.p_wrong(share - tool.TAU, sd)
+    calls = [dict(ring=u["ring"], share=round(float(s), 4), call="above" if s > tool.TAU else "below", p_right=round(float(1 - w), 4)) for u, s, w in zip(units, share, wrong)]
+    doubt = wrong > DOUBT
+    if not doubt.any():
+        return dict(type="route", units=calls, note="No visit needed. Every square is a clear call.")
+    if elements is None:
+        return None
+
+    points = [x for x in elements if x["type"] == "node"]
+    if not points:
+        return dict(type="route", units=calls, note="No mapped roads here.")
+    at = pixel([x["lon"] for x in points], [x["lat"] for x in points])
+    ok = ((at >= 0) & (at < n - 1)).all(1)
+    grid = {x["id"]: p for x, p, k in zip(points, at, ok) if k}
+    elements = inside(elements, grid)
+    try:
+        nodes, edges = roads.graph_from_overpass({"elements": elements}, (lon, lat, lon, lat))
+    except ValueError:
+        return dict(type="route", units=calls, note="No mapped roads here.")
+    shape = road_shapes({x["osm_id"]: x["node_id"] for x in nodes}, elements)
+    ends = np.array([(e["u"], e["v"]) for e in edges])
+    spot = np.array([grid[x["osm_id"]] for x in nodes])
+    lines = [shape[u, v] for u, v in ends.tolist()]
+    cut = np.cumsum([len(x) for x in lines])[:-1]
+    flat = np.array([p for x in lines for p in x])
+    wet = np.array([wettest(np.clip(x, 0, n - 1), flood) for x in np.split(pixel(flat[:, 1], flat[:, 0]), cut)])
 
     # start on the largest stretch of open road, as near the tap as it comes
     shut = wet >= CLOSE
@@ -123,7 +152,7 @@ def plan(flood, use, west, north, code, lat, lon, elements, sd):
     far = lambda ids, p: np.hypot(*(spot[ids] - p).T)
     depot = home[far(home, pixel(lon, lat)).argmin()]
     door = np.array([far(slice(None), u["mid"]).argmin() for u in units])
-    near = np.flatnonzero([far(d, u["mid"]) < 0.71 * UNIT_PX for d, u in zip(door[:, None], units)])      # squares with a road in them
+    near = np.flatnonzero(doubt & [far(d, u["mid"])[0] < 0.71 * UNIT_PX for d, u in zip(door[:, None], units)])      # in doubt, with a road
     region = dict(edges=ends, base_min=np.array([e["base_min"] for e in edges]), p_edge=wet, xy=spot, depot=depot,
                   unit_node=door)
     service = np.full(len(units), CHECKS * CHECK_MIN)
@@ -150,7 +179,7 @@ def plan(flood, use, west, north, code, lat, lon, elements, sd):
         here = v + 1
     km = np.array([e["length_km"] for e in edges])
     return dict(type="route", start=[nodes[depot]["lat"], nodes[depot]["lon"]], stops=stops, line=line, closed=[lines[i] for i in np.flatnonzero(shut)],
-                units=[dict(ring=u["ring"], share=round(float(s), 4), call="above" if s > tool.TAU else "below", p_right=round(float(1 - w), 4)) for u, s, w in zip(units, share, wrong)],
+                units=calls, doubt=int(doubt.sum()),
                 minutes=round(float(clock + D[here, 0])), drive=round(float(clock + D[here, 0] - service[order].sum())), checks=CHECKS * len(order), day=DAY_MIN, visit=CHECKS * CHECK_MIN,
-                road_km=round(float(km.sum()), 1), closed_km=round(float(km[shut].sum()), 1), cut_off=int(len(units) - np.isfinite(D[0, 1 + near]).sum()), usual_blocked=len(crossed),
+                road_km=round(float(km.sum()), 1), closed_km=round(float(km[shut].sum()), 1), cut_off=int(doubt.sum() - np.isfinite(D[0, 1 + near]).sum()), usual_blocked=len(crossed),
                 wrong_before=round(float(wrong.sum()), 2), wrong_after=round(float(wrong.sum() - gain[order].sum()), 2))

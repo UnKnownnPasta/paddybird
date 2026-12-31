@@ -9,7 +9,8 @@ Every event is a plain dict and carries real, measured timings:
     step    the same step finished, one bar on the timeline: wait (ms to the first byte), ms (total), kb, note
     image   one satellite image: its size, what was read, quality figures, and sometimes a picture to lay on the map
     answer  the call for the field
-    route   the day's drive around it, or a problem in words. It comes last and never holds up the answer
+    route   comes last: why there is nothing to drive to, in words
+    ask     or this instead: some squares are in doubt, so the page reads the roads and calls /api/route
     error   what went wrong, in words a person can act on
 
 The flood rule is layer 2's predictor 1 (`water.py`, a copy of notebooks/paddybird/water.py) with a before
@@ -49,10 +50,9 @@ HOSTS = (".blob.core.windows.net", "esa-worldcover.s3.eu-central-1.amazonaws.com
 PIXEL, SIDE = 10, 512                  # 10 m pixels, 512 across: 5.12 km around the field for the water threshold
 HEAD = 65536
 TAU = 0.25
-ROADS = "https://overpass-api.de/api/interpreter"        # OpenStreetMap, the same source as layer 1
 # which layer of docs/LAYERS.md each step belongs to. 0 is getting ready, which is not a layer
 LAYER = {"Engine": 0, "Catalogue": 0, "Access": 0, "Find latest": 1, "Find dry season": 1, "Line up": 1, "After VV": 1, "After VH": 1,
-         "Before VV": 1, "Before VH": 1, "Cropland": 1, "Decibels": 1, "Find water": 2, "Draw": 2, "Answer": 3, "Roads": 4, "Plan": 4}
+         "Before VV": 1, "Before VH": 1, "Cropland": 1, "Decibels": 1, "Find water": 2, "Draw": 2, "Answer": 3, "Doubt": 4}
 # Root mean square error of the flooded share from this radar-only rule against hand labels, on the training and
 # validation events only: 268 squares of 1.28 km (wrong call on 7.5%) and 170 of 500 m (9.4%). Those labels have no
 # before image, so what the before and after comparison adds has not been measured.
@@ -201,34 +201,6 @@ def search(box, start, end):
     return found, wait, total, len(body)
 
 
-_roads = {}
-
-
-def find_roads(lat, lon, dlat, dlon):
-    """OpenStreetMap roads around the field: (elements, seconds to the first byte, KB). The last 20 places are kept,
-    so changing the date or size does not ask the public server again."""
-    key = (round(lat, 5), round(lon, 5))
-    if key in _roads:
-        return _roads[key], 0.0, 0.0
-    ask = lambda: fetch("POST", ROADS, data={"data": route.QUERY.format(lat - dlat, lon - dlon, lat + dlat, lon + dlon)}, timeout=12,
-                        headers={"User-Agent": "field-route-planner/1.0"})
-    try:
-        body, _, wait, _ = ask()
-    except httpx.HTTPStatusError as e:
-        if e.response.status_code not in (429, 504):
-            raise
-        time.sleep(2)                           # the public server is busy: wait a little and ask once more
-        body, _, wait, _ = ask()
-    reply = json.loads(body)
-    if "remark" in reply:                       # the server ran out of time and sent part of the roads
-        raise ValueError("incomplete roads")
-    found = reply["elements"]
-    if len(_roads) >= 20:
-        _roads.pop(next(iter(_roads)), None)
-    _roads[key] = found
-    return found, wait, len(body) / 1024
-
-
 def dry_season(day):
     """March and April before the monsoon that `day` belongs to."""
     y = day.year if day >= date(day.year, 5, 1) else day.year - 1
@@ -329,20 +301,10 @@ def run(lat, lon, day, size_m, events, step, now):
     def layer(n, state):
         events.put(dict(type="layer", n=n, state=state, at=round(1000 * now(), 1)))
 
-    def look_up_roads():
-        t = start("Roads")
-        found, wait, kb = find_roads(lat, lon, dlat, dlon)
-        step("Roads", t, wait, kb, "OpenStreetMap" if wait else "already read")
-        return found
-
     layer(1, "start")
     half = SIDE * PIXEL / 2 + 100
     dlat, dlon = half / 110_570, half / (111_320 * math.cos(math.radians(lat)))
     box = (lon - dlon, lat - dlat, lon + dlon, lat + dlat)
-    # the roads are for layer 4. They are read ahead, in their own thread, so the answer never waits for them
-    ahead = ThreadPoolExecutor(1)
-    road_job = ahead.submit(look_up_roads)
-    ahead.shutdown(wait=False)
     # one pool for the images and another for their tiles, so an image never waits for itself
     with ThreadPoolExecutor(8) as pool, ThreadPoolExecutor(24) as tile_pool:
         def look(name, since, until):
@@ -495,14 +457,15 @@ def run(lat, lon, day, size_m, events, step, now):
                     pixels=int(use[field].sum()), hectares=round(int(use[field].sum()) * 0.04, 1), before=before["datetime"], after=after["datetime"],
                     age_days=(datetime.now(timezone.utc) - datetime.fromisoformat(after["datetime"].replace("Z", "+00:00"))).days, ms=round(1000 * now(), 1)))
 
+    # Layer 4. Most places need no visit. Where some square is in doubt, the browser reads the roads and sends them to
+    # /api/route with this map: the public road server does not answer cloud servers.
     layer(4, "start")
-    try:
-        found = road_job.result()
-        t = start("Plan")
-        day_plan = route.plan(flood, use, west, north, code, lat, lon, found, share_sd(1000))
-        step("Plan", t)
-    except Exception:                           # the answer stands on its own, so a missing route never spoils it
-        logging.getLogger(__name__).exception("no route")
-        day_plan = dict(type="route", problem="The road map did not answer. Tap again for a route.")
-    layer(4, "failed" if "problem" in day_plan else "done")
-    events.put(day_plan)
+    t = start("Doubt")
+    grid = route.pack(flood, use, west, north, code)
+    nothing = route.plan(*route.unpack(grid), lat, lon, None, share_sd(1000))
+    step("Doubt", t)
+    if nothing:
+        layer(4, "done")
+        events.put(nothing)
+    else:
+        events.put(dict(type="ask", at=round(1000 * now(), 1), query=route.QUERY.format(lat - dlat, lon - dlon, lat + dlat, lon + dlon), grid=grid))
