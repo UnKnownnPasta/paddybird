@@ -1,5 +1,5 @@
 // Network first, saved copy when offline, so the page opens without a signal. A new field still needs one.
-const CACHE = "paddybird-10";
+const CACHE = "paddybird-11";
 addEventListener("install", () => skipWaiting());
 addEventListener("activate", (e) => e.waitUntil(caches.keys()
   .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))

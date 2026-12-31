@@ -140,7 +140,7 @@ function drive(e) {
   if (e.line.length) { line(e.line, "#fff", 7); line(e.line, "#111", 4); }
   const mark = (at, more, className, html, size) => L.marker(at, { ...more, icon: L.divIcon({ className, html, iconSize: [size, size] }) }).addTo(drawn);
   mark(e.start, { ...still, keyboard: false }, "start", "", 18);
-  run.marks = e.stops.map((s, i) => mark(s.at, { alt: "Stop " + (i + 1) }, "stop", String(i + 1), 28).on("click", () => open(i)));
+  run.marks = e.stops.map((s, i) => mark(s.at, { alt: "Stop " + (i + 1) }, "stop", String(i + 1), 28).on("click", () => choose(i)));
   visits();
   run.field.bringToFront();
 }
@@ -303,21 +303,21 @@ function verdict(s) {
 
 function visits() {                          // squares and stop marks follow the checks
   run.route.stops.forEach((s, i) => {
-    run.squares[s.unit].setStyle({ color: COLOR[verdict(s).call], weight: i === run.stop ? 6 : 2 });
+    run.squares[s.unit].setStyle({ color: COLOR[verdict(s).call], weight: i === run.chosen ? 6 : 2 });
     const mark = run.marks[i].getElement();
     mark.classList.toggle("finished", made(s).length >= run.route.enough);
-    mark.classList.toggle("open", i === run.stop);
+    mark.classList.toggle("open", i === run.chosen);
   });
 }
 
-function open(i) {
-  run.stop = i; run.group = 1;
+function choose(i) {
+  run.chosen = i; run.group = 1;
   visits(); check();
   $("check").scrollIntoView({ block: "center" });
 }
 
 function check() {
-  const s = run.route.stops[run.stop], v = verdict(s), kind = v.call === "above" ? "wet" : "dry", planned = [s.dry, s.flooded], left = (h) => planned[h] - count(s, h);
+  const s = run.route.stops[run.chosen], v = verdict(s), kind = v.call === "above" ? "wet" : "dry", planned = [s.dry, s.flooded], left = (h) => planned[h] - count(s, h);
   if (left(run.group) <= 0) run.group = left(1) > 0 ? 1 : 0;
   const full = left(run.group) <= 0;
   const dots = [1, 0].flatMap((h) => Array.from({ length: planned[h] }, (_, i) => {
@@ -329,9 +329,9 @@ function check() {
     icon(flooded ? "wet" : "dry"), flooded ? "Wet" : "Dry");
   $("check").hidden = false;
   $("check").replaceChildren(
-    el("div", { className: "row " + kind }, el("span", { className: "stop" }, String(run.stop + 1)), el("span", { className: "say" }, (kind === "wet" ? "Flooded, " : "Not flooded, ") + pct(v.share) + " under water, " + sure(v.p)),
+    el("div", { className: "row " + kind }, el("span", { className: "stop" }, String(run.chosen + 1)), el("span", { className: "say" }, (kind === "wet" ? "Flooded, " : "Not flooded, ") + pct(v.share) + " under water, " + sure(v.p)),
       el("a", { className: "icon", href: "https://www.google.com/maps/dir/?api=1&destination=" + s.at, target: "_blank", rel: "noopener noreferrer", "aria-label": "Directions" }, icon("go")),
-      el("button", { "aria-label": "Close stop", onclick: () => { run.stop = undefined; $("check").hidden = true; visits(); } }, icon("close"))),
+      el("button", { "aria-label": "Close stop", onclick: () => { run.chosen = undefined; $("check").hidden = true; visits(); } }, icon("close"))),
     el("p", {}, made(s).length + " of " + run.route.enough + " checks. " + (made(s).length < run.route.enough ? "Until then this is the map's call" : "Map and checks together")),
     el("div", { className: "row dots" }, ...dots),
     el("div", { className: "row answer" }, answer(true), answer(false),
@@ -344,7 +344,7 @@ function record(s, list) {
   store("checks", all);
   store("last", { at: run.at, day: $("day").value, size: load("size", 1000) });       // so a reload brings this route back
   visits(); check(); shift(run.route);
-  $("heard").textContent = made(s).length + " checks at stop " + (run.stop + 1);
+  $("heard").textContent = made(s).length + " checks at stop " + (run.chosen + 1);
 }
 
 for (const b of document.querySelectorAll("[data-size]")) b.onclick = () => { store("size", Number(b.dataset.size)); sizes(); if (run) analyse(run.at); };

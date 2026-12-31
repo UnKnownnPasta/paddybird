@@ -2,6 +2,7 @@
 import copy
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 
@@ -55,6 +56,14 @@ def test_the_phone_updates_a_call_as_the_tool_does():
     out = subprocess.run(["node", "-e", f"{rules}; const [s, d] = estimate({W}, {f}, {k}, {n}, {tool.M}); console.log(JSON.stringify([s, d, above(1.2), above(-1.2)]))"],
                          capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == pytest.approx([*tool.estimate(W, f, k, n), 0.8849303, 0.1150697], abs=1e-6)
+
+
+def test_the_page_keeps_the_browsers_own_names():
+    """A top-level function called open or stop would silently replace the browser's."""
+    page = (STATIC / "app.js").read_text(encoding="utf-8")
+    ours = set(re.findall(r"^(?:async )?function (\w+)", page, re.M))
+    assert not ours & {"open", "stop", "close", "print", "find", "focus", "blur", "fetch", "alert", "confirm", "prompt", "scroll", "status", "name"}
+    assert not re.search(r"\brun\.stop = ", page)          # run.stop cancels the request in flight
 
 
 def test_app_shell_is_served():
