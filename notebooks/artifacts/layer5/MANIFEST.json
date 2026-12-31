@@ -2,14 +2,14 @@
   "schema": "paddybird.manifest/1",
   "layer": 5,
   "seed": 4,
-  "created_utc": "2026-12-29T18:46:16+00:00",
+  "created_utc": "2026-12-31T03:19:52+00:00",
   "sources": {
     "godavari": "Practice area, Godavari delta. The roads are real. The flood map is simulated.",
     "india": "Real radar flood map, India event of Sen1Floods11. No routes are planned here."
   },
   "source_hashes": {
-    "app/data.json": "df9f24b85d3f2a1c5a57dba76c027af9e96fc5fa4a8dc842168dd9f2d315afdb",
-    "app/tool.py": "78ca87a30ff4ede374b92ed3d64913cce22bcfefb5e436878a242877b2ecdc51"
+    "app/data.json": "4fabcf940415f8ef29ba01a317fad8744ca5d2d9b49e61628f26acae0771c423",
+    "app/tool.py": "06d7a980a67120712ebdfaad54f47a9089d23f1b959d76d445d59419bfb3c26e"
   },
   "files": {
     "cards.json": {

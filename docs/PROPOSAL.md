@@ -2,9 +2,9 @@
 
 **Subtitle:** an always-answered call on the 25 percent localised-loss rule for every unit, with a calibrated probability, from Sentinel-1 radar and a small, adaptively placed field sample
 
-**Prepared by:** Team Stardust, RVITM
+**Prepared by:** Nikhil S Rao, Sai Bhuwan S, Yashita Murlidhar Mandavilli and Shashwat Mittal, RVITM
 **Date:** 11 November 2026, revised 17 November 2026 (novelty re-checked against 2026 literature; algorithm section rewritten; first simulation result added)
-**Status:** proposal. The mapping pipeline exists and the allocation algorithm has a first synthetic simulation (section 5.4, `research/threshold_alloc/`). The U-Net, fusion layer, real-data evaluation and the tool are planned, not measured.
+**Status:** proposal. The mapping pipeline exists and the allocation algorithm has a first synthetic simulation (section 5.4, `research/threshold_alloc/`). The U-Net, fusion layer, real-data evaluation and the tool are planned, not measured. **Superseded:** see `docs/LAYERS.md` for what was built and the paper for results.
 
 ---
 
@@ -164,7 +164,7 @@ Sentinel-1 scenes        DEM, HAND, slope       Rice mask        Unit boundaries
 1. **Physics layer.** Split-based minimum-error thresholding on VV and VH [K3], as built.
 2. **Learned layer.** A U-Net [F5] trained on Sen1Floods11 [F1] and Kuro Siwo [K1].
 3. **Priors.** Height above nearest drainage and slope to exclude terrain where standing water is implausible; a permanent-water layer so rivers and wetlands are not counted as flood.
-4. **Fusion.** A small per-pixel model over the outputs of layers 1 to 3, trained with whole regions held out.
+4. **Fusion.** A small per-pixel model over the outputs of layers 1 to 3, trained without the regions it is scored on.
 5. **Duration.** Flood persistence across consecutive passes, since crop loss depends on days submerged [R3].
 6. **Optional L-band layer.** NISAR geocoded backscatter is free, posted at 10 or 20 m over most land, on a 12-day cycle, with validated products from 21 October 2026 [G6]. Tested only if time allows.
 
@@ -223,7 +223,7 @@ No real claims or field surveys are available, so evaluation is by simulation on
 
 - **Units.** Labelled chips, or groups of chips from one event, stand in for insurance units; the hand label is the truth.
 - **Sampling.** Field checks are simulated by revealing the label at sampled pixels, under random, stratified and deliberately biased (self-selected) schemes.
-- **Shift.** All models are trained with the test region held out. India is the headline case; Sen1Floods11 contains an Indian event [F1].
+- **Shift.** All models are trained without the test region. India is the headline case; Sen1Floods11 contains an Indian event [F1].
 - **Case study.** One or two named Indian events run end to end, compared with the published NRSC or Copernicus GFM extent. Agreement with those products is reported as agreement, not as accuracy, since neither is field truth [K1, K2].
 
 ### 5.4 First measured result: wrong 25 percent calls against field checks (synthetic)
@@ -272,7 +272,7 @@ Field checks cost travel. In a flood the same event that creates the loss also s
 
 ### 5.6 What would count as success or failure
 
-- **Success:** on held-out regions, the decision-targeted rule makes clearly fewer wrong 25 percent calls than equal and variance-minimising allocation at the same number of checks, and the stated P_u is calibrated (stated 0.8 is right about 80 percent of the time).
+- **Success:** on regions not used for fitting, the decision-targeted rule makes clearly fewer wrong 25 percent calls than equal and variance-minimising allocation at the same number of checks, and the stated P_u is calibrated (stated 0.8 is right about 80 percent of the time).
 - **Honest failure modes, reported either way:** the corrected estimate may be no better than the map at tiny budgets (already seen in 5.4); coverage and calibration may fall under spatial clustering and adaptive sampling; routed sampling may bias unit estimates (seen in 5.5); and no correction may fully repair self-selected reports [S3, A1].
 
 ### 5.7 Other layers: candidate algorithmic ideas (not claims, not implemented)
@@ -315,7 +315,7 @@ R0 below is measured on synthetic data (section 5.4). Everything else is a plann
 | # | Result | Form | Question it answers |
 |---|---|---|---|
 | R0 | **Wrong 25 percent calls against checks (synthetic, measured)** | Curves for map-only, field-only, equal split, variance-minimising and decision-targeted allocation | Does placing checks for the decision beat placing them for variance? (First answer: yes, about 35 to 40 percent fewer wrong calls at 32 checks per unit.) |
-| R1 | Calibration of the stated probability, region held out | Stated P against observed hit rate, per region | Can the probability be believed in a place the model never saw? |
+| R1 | Calibration of the stated probability, scored on regions not used for fitting | Stated P against observed hit rate, per region | Can the probability be believed in a place the model never saw? |
 | R2 | Wrong-call rate against number of field checks on real labels | Same curves as R0 on Sen1Floods11 units | Does R0 survive real radar error and spatial clustering? |
 | R3 | Decisions at the 25 percent line | Wrongly triggered and wrongly denied units, for naive pixel counting, field-only and corrected | Does it change who gets paid, and in which direction? |
 | R4 | Survey effort saved | Field checks needed for the same wrong-call rate, with and without the map and with each allocation rule | Is it worth the officer's time? |

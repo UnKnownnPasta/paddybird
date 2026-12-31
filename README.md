@@ -43,7 +43,7 @@ Splits are by flood event, never by tile. Everything is fit on train and validat
 
 ## Limits
 
-Paddy is a proxy (WorldCover cropland). The map counts about 60% of the labelled flooded cropland area. Field checks and road flood probabilities are simulated. Two test events, and only India has test units. See Section 6 of the paper for the full list.
+Paddy is a proxy (WorldCover cropland). The map counts about 60% of the labelled flooded cropland area. Field checks are simulated. Road flooding is simulated everywhere except the app's Live view, where it is read from the flood map and has not been checked. Two test events, and only India has test units. See Section 6 of the paper for the full list.
 
 ## Team
 

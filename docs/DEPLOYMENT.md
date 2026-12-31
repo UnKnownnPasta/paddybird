@@ -6,7 +6,7 @@ Status: the map is live at https://paddybird.vercel.app, deployed by hand with t
 
 ```
 phone (web app, installable) --> Vercel: map files from the CDN, app/server.py as one Python function --> Neon Postgres: one table, checks
-             |                                                                             \--> Planetary Computer (Sentinel-1) and ESA WorldCover, for Live
+             |                                                                             \--> Planetary Computer (Sentinel-1) and ESA WorldCover, and OpenFreeMap (roads), for Live
              \--> OpenStreetMap and EOX Sentinel-2 cloudless tiles (background map only)
 ```
 
@@ -31,21 +31,22 @@ The panel is laid out before anything runs, one card per layer, and each card st
 | 1 Data | Finds the two radar dates, reads four radar images and the cropland map, puts them on one 20 m grid in decibels |
 | 2 Map | Layer 2's predictor 1. Shows the flood map, and the brightness of the pixels with the line below which they count as water |
 | 3 Estimate | The flooded share, the call against 25% and the chance the call is right, with a receipt. No field checks, so this is the raw map call, not layer 3's full estimator |
-| 4 Route | Splits the 5 km around the tap into 25 squares of 1 km. If every call is 90% sure or more, or there is no cropland, it says no visit is needed. Otherwise it reads the OpenStreetMap roads, closes the ones the flood map shows under water, and plans one officer's 4 hour day with layer 4's own code (`app/layers/`, copies that `build_data.py` refreshes): the doubtful squares with the largest expected drop in wrong calls per extra minute. Comes after the answer and never delays it |
+| 4 Route | Splits the 5 km around the tap into 25 squares of 1 km. If every call is 90% sure or more, or there is no cropland, it plans no visit and says why. Otherwise it reads the OpenStreetMap roads, closes the ones the flood map shows under water, and plans one officer's 4 hour day with layer 4's own code (`app/layers/`, copies that `build_data.py` refreshes): the doubtful squares with the largest expected drop in wrong calls per extra minute. Comes after the answer and never delays it |
 
 Measured on the live site on 2026-12-30 from one laptop in India, six fields: 0.9 to 2.6 s for the whole answer, the slowest being a cold start. Each run reads about 14 MB out of about 7.5 GB.
 
 What the answer rests on:
 
-- It is the radar-only rule, not the full layer 2 model: no boosted model, fusion or calibration step. Against hand labels on the training and validation events, the call was wrong for 7.5% of 268 squares of 1.28 km and 9.4% of 170 squares of 500 m. The test events were not used. The error bar comes from the same squares.
+- It is the radar-only rule, not the full layer 2 model: no boosted model, fusion or calibration step. Against hand labels on the training and validation events, the call was wrong for 7.5% of 268 squares of 1.28 km and 9.4% of 170 squares of 500 m. The error bar comes from the same squares. On the India test event, which set nothing here, the call was wrong for 18% of 39 squares and missed 7 of the 12 flooded ones, so "sure" is too confident there.
 - Those labels have no before image, so what the before and after comparison adds has not been measured.
 - **Standing water is not always damage.** Paddy is transplanted into flooded fields, mostly in June to August, and radar cannot tell that water from a flood.
 - The before image must be dry. Where fields are irrigated in March and April, flooding is under-counted.
 - Not everything is flooded. On 2026-12-31, 30 random places in ten farming regions were run for three dates: 0 of 30 were called flooded on 31 May, 3 of 30 on 15 August and 3 of 30 on 30 December. Nobody has checked these on the ground. One of them, in the Rajasthan desert in December, is very likely a false alarm: dry sand is as dark as water in radar.
-- In the route, the roads and their flooding are real and live. The officer is not: the day starts on the nearest open road to the tap. A road counts as flooded when its wettest 100 m scores 0.7 or more, so a raised road beside water can be closed by mistake. How well this works on real roads has not been measured. The paper's routing results are on a simulated flood.
+- In the route, the roads and their flooding are real and live. The officer is not: the day starts at the junction nearest the tap on the largest connected stretch of open road. Live plans the visits but cannot save their checks yet. A road counts as flooded when its wettest stretch of about 100 m scores 0.7 or more, so a raised road beside water can be closed by mistake. How well this works on real roads has not been measured. The paper's routing results are on a simulated flood.
 - "Wrong calls expected" is the planner's own estimate, not a measured result.
 - Roads are OpenStreetMap's, read from OpenFreeMap's vector tiles, which are free for apps and need no key. In five test places the connected road length was within 3% of the full OpenStreetMap data used in layer 1, or 0.3 km in a desert with 3 km of road. The tiles merge small road classes, so those all get 20 km/h. The public Overpass server that layer 1 uses refuses requests from this site, so it is not used live.
-- Limits: India only, 10 fields a minute per address and 4 at once in each server process.
+- The squares that keep some cropland can still hold water that is always there. Unchanged dark ground scores about 20%, close enough to the 25% line to be marked as in doubt.
+- Limits: a box around India, which also takes in neighbouring countries and sea, 10 fields a minute per address and 4 at once in each server process.
 
 ## First deployment
 
@@ -95,9 +96,9 @@ Notebooks 01 to 04 and 06 are not in CI: 04 takes about 10 minutes and 06 needs 
 
 A public demo can go live now. Real field use cannot, until these are done:
 
-1. **One area with both a real flood map and routes.** Today "Radar" is a past flood with no routes, and "Simulated" has real roads but a simulated flood.
+1. **One area with a real flood map, routes and saved checks.** "Live" has a real map and real roads but cannot save checks. "Radar" has no routes, and "Simulated" has a simulated flood.
 2. **Plot locations.** Layer 4 plans how many plots to check in each unit, not which ones. The app cannot yet send an officer to a given plot.
 3. **Random plots.** The update assumes plots are picked at random within each map group. Plots picked for convenience will bias the call.
 4. **Tell transplanting water from flood water** in the Live view.
 5. **Real field checks to test against.** Accuracy so far rests on hand labels, not field visits.
-6. **Real road closures.** Flooded roads on the map are simulated.
+6. **Real road closures.** In "Simulated" the flooded roads are simulated. In "Live" they are read from the flood map and nobody has checked them on the ground.

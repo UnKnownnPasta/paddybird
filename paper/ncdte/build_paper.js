@@ -105,7 +105,7 @@ add(C(`**Corresponding author mail id:** rvit24bcs019.rvitm@rvei.edu.in`, { size
 add(C(`**Acknowledgements:** The authors thank Mr. S Murugan for guidance on this work.`, { size: 22, italics: true, after: 200 }));
 
 add(C(`Abstract`, { size: 26, bold: true, after: 100 }));
-add(P(`Flood maps are scored pixel by pixel, yet insurance and relief decisions are made per unit and need a stated confidence. We ask how many unit calls a calibrated SAR flood map gets wrong on events it never saw, and how many of those errors a handful of routed field checks can remove. The pipeline has four layers: data, mapping, estimation and field planning. We tested it on 11 Sen1Floods11 events, split by whole event, with India and Bolivia as the test events. Against Otsu thresholding, the fused map reached IoU 0.42 (Otsu 0.19) and a calibration error (ECE) of 0.039 (Otsu 0.338), but inside a cropland mask it captured only 60% of the labelled flooded area. A unit counts as flooded once its estimated flooded share passes 25%. On 34 India units the map alone was wrong 14.7% of the time. With 16 or 32 field checks per unit the estimator's error fell to 9.8% and 6.8%, where the checks alone managed 13.1% and 9.8%, although its nominal 90% intervals covered only 81% and 87%. In simulation, chosen checks and flood-aware routing cut errors further. Below about 12 checks per unit, though, the map did better. We report where each step fails.`, { noIndent: true }));
+add(P(`Flood maps are scored pixel by pixel, yet insurance and relief decisions are made per unit and need a stated confidence. We ask how many unit calls a calibrated SAR flood map gets wrong on events it never saw, and how many of those errors a handful of routed field checks can remove. The pipeline has four layers: data, mapping, estimation and field planning. We tested it on 11 Sen1Floods11 events, split by whole event, with India and Bolivia as the test events. Against Otsu thresholding, the fused map reached IoU 0.42 (Otsu 0.19) and a calibration error (ECE) of 0.039 (Otsu 0.338), but inside a cropland mask it captured only 60% of the labelled flooded area. A unit counts as flooded once its estimated flooded share passes 25%. On 34 India units the map alone was wrong 14.7% of the time. With 16 or 32 field checks per unit the estimator's error fell to 9.8% and 6.8%, where the checks alone managed 13.1% and 9.8%, although its nominal 90% intervals covered only 81% and 87%. In simulation, chosen checks and flood-aware routing cut errors further. On synthetic villages the map did better below about 12 checks per unit; on the India units the estimator was already ahead at 4 (13.9%). We report where each step fails.`, { noIndent: true }));
 add(P(`**Keywords:** flood mapping; Sentinel-1 SAR; calibration; survey estimation; field planning; crop insurance`, { noIndent: true, after: 160 }));
 
 // ---------------- 1 Introduction ----------------
@@ -115,7 +115,7 @@ add(P(`This paper describes Paddybird, a pipeline that turns a calibrated SAR fl
 add(LEAD(`Research questions`));
 add(BODY(`(1) On events not used for fitting, how many unit calls does a calibrated SAR flood map get wrong? (2) How many field checks per unit does it take to beat the map alone, and does random selection keep the estimate unbiased when roads decide where officers can go? (3) Do chosen and routed checks beat simple rules?`));
 add(LEAD(`Scope`));
-add(BODY(`This is a measurement study rather than a new mapping model: it extends the usual map-only practice with the steps that come after the map. The call rule, flooded above a 25% share, was fixed before any result existed, the field checks are simulated from hand labels, and nothing was deployed. Section 6 lists every design change made after seeing results.`));
+add(BODY(`This is a measurement study rather than a new mapping model: it extends the usual map-only practice with the steps that come after the map. The call rule, flooded above a 25% share, was fixed before any result existed, the field checks are simulated from hand labels, and no officer has used it in the field. Section 6 lists every design change made after seeing results.`));
 
 // ---------------- 2 Literature ----------------
 add(H1(`2. Literature Review`));
@@ -128,7 +128,7 @@ add(P(`Survey sampling has the missing pieces: stratification, inclusion probabi
 add(H1(`3. Case and Methodology`));
 add(P(`Paddybird has four algorithmic layers and a tool layer (Figure 1). The subsections follow that order.`, { keepNext: true }));
 add(fig(path.join(__dirname, 'fig_layers.png'), 470));
-add(FCAP(1, `The five layers of Paddybird and how far each is tested in this paper. Layer 5 (the officer tool) is a demonstration notebook and is only described.`));
+add(FCAP(1, `The five layers of Paddybird and how far each is tested in this paper. Layer 5 (the officer tool) is a public demonstration and is only described.`));
 
 add(LEAD(`Data and events`));
 add(BODY(`We drew 132 hand-labelled Sen1Floods11 chips [1], 12 at random from each of the 11 events, and cut each to a 128 x 128 centre crop at 20 m with VV and VH backscatter (gamma0, dB). Events are never split: Ghana and Sri-Lanka go to validation, India and Bolivia to testing and the remaining seven to training, and a check in the code confirms that no event appears twice. The official Sen1Floods11 split could not be used here, since 10 of the 11 events straddle more than one of its splits. Permanent water comes from the JRC layer [16] and cropland from ESA WorldCover 2021 [17]; because WorldCover has no paddy class, cropland stands in for paddy. Chips with under 30% valid pixels were dropped, which leaves 121.`));
@@ -164,7 +164,7 @@ add(algo(`Algorithm 3. Flood-aware routing for K officers`, [
 ]));
 add(gap());
 add(LEAD(`Evaluation protocol and metrics`));
-add(BODY(`Test events are scored once. Field checks are simulated by drawing sites from hand labels; estimation results average over Monte Carlo check draws and planning results over 60 to 160 fixed-seed scenarios, with 95% intervals. The metrics are wrong-call rate, coverage of the 90% interval and ECE of P_u. With only 34 units, the map-only wrong-call rate is a single fixed number (5 of 34) and not an average.`));
+add(BODY(`Test events are scored once. Field checks are simulated by drawing sites from hand labels; estimation results average over Monte Carlo check draws and planning results over 30 to 160 fixed-seed scenarios (30 on the real road graph), with 95% intervals. The metrics are wrong-call rate, coverage of the 90% interval and ECE of P_u. With only 34 units, the map-only wrong-call rate is a single fixed number (5 of 34) and not an average.`));
 
 // ---------------- 4 Results ----------------
 add(H1(`4. Results`));
@@ -185,7 +185,7 @@ add(gap());
 add(BODY(`The boosted model did not beat the threshold rule on IoU, on validation or on test. Brier scores told a more mixed story: on validation events the fused score (0.040) was worse than either predictor alone, which sat near 0.031, and only on test did fusion come out ahead (0.063 against 0.073), an order that did not hold earlier and that we therefore do not lean on. Overall ECE also flatters the map, because most pixels are easy dry ones, and restricting the count to pixels called at least 5% wet raises the fused ECE to 0.128. Inside the cropland mask the fused ECE was 0.099 (baseline 0.402), but the map found only 5.1 km² of flooded cropland where 8.6 km² was labelled, a ratio of 0.60, while the baseline claimed 16.0 km².`));
 
 add(LEAD(`Estimation with field checks`));
-add(BODY(`Table 2 sets three ways of making the call side by side on the 34 India units. The map alone was wrong 14.7% of the time, and no budget changes that because it uses no checks. With 16 randomly drawn checks per unit the estimator erred 9.8% of the time, and with 32 checks 6.8%; checks on their own did worse, at 13.1% and 9.8%. The intervals were the weak spot, since a nominal 90% interval covered the truth 81% of the time at 16 checks and 87% at 32, and an independent-pixel variance would have cut coverage to 76%. The ECE of P_u at 16 checks was 0.041 (Figures 2 and 3).`, { keepNext: true }));
+add(BODY(`Table 2 sets three ways of making the call side by side on the 34 India units. The map alone was wrong 14.7% of the time, and no budget changes that because it uses no checks. With 16 randomly drawn checks per unit the estimator erred 9.8% of the time, and with 32 checks 6.8%; checks on their own did worse, at 13.1% and 9.8%. The intervals were the weak spot, since a nominal 90% interval covered the truth 81% of the time at 16 checks and 87% at 32, and an independent-pixel variance would have cut coverage to 76%. The ECE of P_u at 16 checks was 0.041 (Figures 2 and 3). The simple formula from our partial report made about as many wrong calls at 16 and 32 checks (9.6% and 6.4%); the full estimator was better at 4 and 8 checks and on RMSE at 16 (0.067 against 0.081).`, { keepNext: true }));
 add(TCAP(2, `Wrong-call rate and coverage of the 90% interval on the India test units, random checks.`));
 add(table([2300, 1500, 1500, 1500, 1500], [
   ['Checks per unit', 'Map only', 'Checks only', 'Paddybird', 'Coverage'],
@@ -203,26 +203,26 @@ add(LEAD(`Route bias`));
 add(BODY(`Officers cannot reach every site, so the checks are no simple random sample, and a synthetic stress test with route-style selection (32 checks) shows what that costs. Ignoring the inclusion probabilities gives a bias of −0.030, and the unshrunk Horvitz-Thompson estimator [12] brings it to +0.002 at the price of a much higher error. Our default, the shrunk Hajek form, lands at −0.011, with intervals covering 0.78 to 0.80 of truths. Weighting removes bias in expectation only for Horvitz-Thompson. In the planning simulation routing bias was small and naive pooling had the lower error (0.030 against 0.049), so random selection guarantees no bias but does not promise smaller error.`));
 
 add(LEAD(`Choosing and routing checks`));
-add(BODY(`Allocation rules are compared in Table 3. On synthetic villages at 16 checks each, the decision rule erred 8.6% of the time; random allocation 12.6%, proportional 13.8%, uncertainty-only 14.0%. It matched the 32-check level of the others (about 10%) with about 12 checks. On the real labelled test chips it was best or tied from 2 to 16 checks per unit; at 8 checks, 4.1% against 4.9% for uncertainty-only. At 32 checks it lost to uncertainty-only, 3.6% to 3.1% (paired difference +0.5 points [0.1, 0.9]).`, { keepNext: true }));
-add(TCAP(3, `Wrong-call rate by allocation rule. Synthetic villages (80, 60 evaluation seeds) and real test chips. "-" means not reported in this paper.`));
+add(BODY(`Allocation rules are compared in Table 3. On synthetic villages at 16 checks each, the decision rule erred 8.6% of the time; uncertainty-only 12.6%, proportional 13.8%, random 14.0%. It matched the 32-check level of the others (about 10%) with about 12 checks. On the real labelled test chips (91 units from both test events, without the cropland mask, so not the 34 units of Table 2) it was best or tied from 2 to 16 checks per unit; at 8 checks, 4.1% against 4.9% for uncertainty-only. At 32 checks it lost to uncertainty-only, 3.6% to 3.1% (paired difference +0.5 points [0.1, 0.9]).`, { keepNext: true }));
+add(TCAP(3, `Wrong-call rate by allocation rule. Synthetic villages (80, 60 evaluation seeds) and real test chips.`));
 add(table([2500, 1600, 1600, 1600, 1600], [
   ['Setting', 'Decision rule', 'Uncertainty only', 'Random', 'Proportional'],
-  ['Synthetic, 16 per village', '8.6%', '14.0%', '12.6%', '13.8%'],
-  ['Real chips, 8 per unit', '4.1%', '4.9%', '-', '-'],
-  ['Real chips, 32 per unit', '3.6%', '3.1%', '-', '-'],
+  ['Synthetic, 16 per village', '8.6%', '12.6%', '14.0%', '13.8%'],
+  ['Real chips, 8 per unit', '4.1%', '4.9%', '6.6%', '6.2%'],
+  ['Real chips, 32 per unit', '3.6%', '3.1%', '3.7%', '3.4%'],
 ], [A.LEFT]));
 add(gap());
 add(fig(path.join(L4, 'fig_wrong_vs_checks.png'), 430));
 add(FCAP(4, `Wrong-call rate against checks per village for the four allocation rules on synthetic villages, with 95% intervals.`));
-add(BODY(`Few checks were worse than none: at 2 checks per village the decision rule erred 19.2% of the time and at 4 checks 14.7%, against 11.4% for the map alone, and it pulled ahead only at around 12 checks. In routed campaigns every planner trailed the map on days 1 to 3.`));
+add(BODY(`On the synthetic villages, few checks were worse than none: at 2 checks per village the decision rule erred 19.2% of the time and at 4 checks 14.7%, against 11.4% for the map alone, and it pulled ahead only at around 12 checks. In routed campaigns on the synthetic grid every planner trailed the map on days 1 to 3; on the real road graph all of them were ahead from day 1.`));
 add(BODY(`Routing results are in Table 4, for 3 officers, 240-minute days and 5 days. The flood-aware planner made fewer wrong calls than nearest-first routing, by 3.6 points on the synthetic grid and 4.4 on the real road graph, and on real roads it also beat the same planner run on the dry map, by 3.1 points [1.3, 4.8] (Figure 5). Against a flood-blind planner on the synthetic grid the gap was not significant, although the flood-aware plan drove 27% less. Pricing roads at their true expected time overstated travel by about 50%, so the planner uses a fitted slow-down factor of 4 (against a true 8), set on tuning seeds.`, { keepNext: true }));
 add(TCAP(4, `Flood-aware routing against other planners, after 5 days. Difference in wrong-call rate in points, flood-aware minus comparator (negative = fewer wrong calls).`));
 add(table([3000, 2200, 1500, 2000], [
   ['Comparator', 'Setting', 'Difference', '95% interval'],
-  ['Nearest-first', 'Synthetic grid', '−3.6', '-'],
-  ['Nearest-first', 'Real roads', '−4.4', '-'],
+  ['Nearest-first', 'Synthetic grid', '−3.6', '[−5.2, −2.0]'],
+  ['Nearest-first', 'Real roads', '−4.4', '[−6.4, −2.5]'],
   ['Same planner, dry map', 'Real roads', '−3.1', '[−4.8, −1.3]'],
-  ['Flood-blind planner', 'Synthetic grid', '−0.9', '[−1.9, +0.1]'],
+  ['Same planner, dry map', 'Synthetic grid', '−0.9', '[−1.9, +0.1]'],
 ], [A.LEFT, A.LEFT]));
 add(gap());
 add(fig(path.join(L4, 'route_day1.png'), 400));
@@ -234,7 +234,7 @@ add(H1(`5. Discussion`));
 add(LEAD(`How much a flood map leaves`));
 add(BODY(`On unseen events a calibrated SAR map still left 14.7% of calls wrong on the India units and saw only 60% of the flooded cropland area, and for any claim about area that shortfall matters more than the pixel scores.`));
 add(LEAD(`When field checks help`));
-add(BODY(`Between about 12 and 32 checks per unit, map plus checks beat either alone, whereas below about 12 the estimate is noisier than the map, both in the estimator (Table 2) and in the allocation study.`));
+add(BODY(`On the India units, map plus checks beat either alone from 4 checks per unit, though at 4 the margin over the map was under one point. On the synthetic villages the map stayed ahead until about 12 checks. How many checks are enough depends on how good the map is.`));
 add(LEAD(`What planning adds`));
 add(BODY(`Choosing checks by expected drop in wrong calls helped most at moderate budgets, and flood-aware routing earned its keep when flooded roads really changed the best route. With very few or very many checks the plain baselines came close, which we read as a property of the evaluation: gains appear where budgets are tight and roads are cut.`));
 add(LEAD(`Link to related work`));
@@ -259,7 +259,7 @@ add(BODY(`Two things were fixed before any result existed, the 25% call threshol
 
 // ---------------- 7 Conclusion ----------------
 add(H1(`7. Conclusion`));
-add(P(`On flood events not used for fitting, a calibrated SAR map got 14.7% of unit calls wrong and found only 60% of the flooded cropland area. Sixteen to 32 randomly drawn field checks per unit brought the error down to 9.8% and 6.8%, better than either source alone, though the stated 90% intervals covered just 81% to 87%. In simulation, chosen checks and flood-aware routes helped further. Below about 12 checks per unit the map did better, which is the practical catch. From this we take four habits: report a map-only baseline, score whole events, keep inclusion probabilities for every check, and hold the map call until a unit has enough checks. The evidence comes from two test events, one of which yields units, so the rates above are indicative and not settled. A pilot would need real insurance units, a paddy label, optical bands and the actual trips officers make.`));
+add(P(`On flood events not used for fitting, a calibrated SAR map got 14.7% of unit calls wrong and found only 60% of the flooded cropland area. Sixteen to 32 randomly drawn field checks per unit brought the error down to 9.8% and 6.8%, better than either source alone, though the stated 90% intervals covered just 81% to 87%. In simulation, chosen checks and flood-aware routes helped further. On synthetic villages the map did better below about 12 checks per unit, which is the practical catch. From this we take four habits: report a map-only baseline, score whole events, keep inclusion probabilities for every check, and hold the map call until a unit has enough checks. The evidence comes from two test events, one of which yields units, so the rates above are indicative and not settled. A pilot would need real insurance units, a paddy label, optical bands and the actual trips officers make.`));
 
 add(H1(`Data and code availability`));
 add(P(`Sen1Floods11 chips (CC BY 4.0), ESA WorldCover, the JRC surface-water layer, Sentinel-1 scenes from public STAC catalogues and OpenStreetMap roads are all public. Code, the notebooks that produce every table and figure, and the frozen first-run test records are at https://github.com/UnKnownnPasta/paddybird.`, { noIndent: true }));
