@@ -5,44 +5,29 @@ html, body { height: 100%; margin: 0; overflow: hidden; color: #000; font: 1rem/
 #map { position: fixed; inset: 0; background: #eee; font: inherit; }
 #map .streets { filter: grayscale(1) opacity(.65); }
 #map .leaflet-image-layer { image-rendering: pixelated; }
-#area, #tools, #key, #status, #sheet, #live { position: fixed; z-index: 1000; background: #fff; border: 1px solid #000; }
+#tools, #status, #live, #where, #globe { position: fixed; z-index: 1000; background: #fff; border: 1px solid #000; }
 button, a.icon { min-width: 48px; min-height: 48px; border: 0; background: #fff; color: #000; font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
 button[aria-pressed=true] { background: #000; color: #fff; }
 button svg, .icon svg, .row > svg { width: 24px; height: 24px; fill: currentColor; }
 :focus-visible { outline: 3px solid #000; outline-offset: 2px; }
-#area { top: 12px; left: 12px; display: flex; }
-#area button { padding: 0 1rem; }
 #tools { top: 12px; right: 12px; display: grid; }
-#tools button + button { border-top: 1px solid #000; }
-#outbox b:empty { display: none; }
-#outbox { flex-direction: column; gap: 0; }
+#where { top: 12px; left: 12px; } #where input { width: 13rem; border: 0; }
+#globe { left: 12px; bottom: 12px; }
 #status { top: 72px; left: 12px; margin: 0; padding: .4rem .7rem; }
 #status:empty { display: none; }
-#key { left: 12px; bottom: 44px; display: flex; align-items: center; padding: 4px; font-size: .75rem; }
-#key i { width: 18px; height: 14px; background: var(--dry); }
-#key span { padding: 0 4px; }
-#key span ~ i { background: var(--wet); }
-#key i:nth-child(1), #key i:nth-child(7) { opacity: .75; }
-#key i:nth-child(2), #key i:nth-child(6) { opacity: .45; }
-#key i:nth-child(3), #key i:nth-child(5) { opacity: .15; }
-#sheet { left: 0; right: 0; bottom: 0; max-width: 32rem; margin: 0 auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); border-width: 1px 0 0; max-height: 62%; overflow: auto; }
 .row { display: flex; align-items: center; gap: 12px; }
 .row + .row { margin-top: 14px; }
 .wet { color: var(--wet); }
 .dry { color: var(--dry); }
 .big { font-size: 2.25rem; font-weight: 700; line-height: 1; color: #000; }
 .row > .big { flex: 1; }
-.gauge { position: relative; height: 28px; margin: 14px 0 26px; border: 1px solid #000; }
-.gauge i { position: absolute; top: 0; bottom: 0; }
-.gauge .range { background: currentColor; opacity: .25; }
-.gauge .share { width: 6px; margin-left: -3px; background: currentColor; }
-.gauge .line { top: -6px; bottom: -6px; border-left: 2px dashed #000; }
-.gauge small { position: absolute; top: 34px; transform: translateX(-50%); color: #000; }
 .dots { flex-wrap: wrap; gap: 6px; }
 .dots button { min-width: 32px; min-height: 32px; border: 3px solid currentColor; border-radius: 50%; background: #fff; }
 .dots button.wet { color: var(--wet); }
 .dots button.dry { color: var(--dry); }
-.dots button.done { background: currentColor; }
+/* the ring is what the map said, the middle is what was found */
+.dots .found-wet { background: var(--wet); } .dots .found-dry { background: var(--dry); }
+.dots .done { box-shadow: inset 0 0 0 3px #fff; }
 .dots button[aria-pressed=true] { outline: 3px solid #000; outline-offset: 1px; }
 .answer button { flex: 1; min-height: 72px; color: #fff; font-weight: 700; }
 .answer button:disabled { background: #ccc; color: #555; }
@@ -50,13 +35,12 @@ button svg, .icon svg, .row > svg { width: 24px; height: 24px; fill: currentColo
 .answer .dry { background: #a35200; }
 .answer svg { width: 32px; height: 32px; }
 input { flex: 1; min-width: 0; height: 48px; padding: 0 .75rem; border: 1px solid #000; border-radius: 0; font: inherit; }
-.solid { background: #000; color: #fff; }
 .stop { display: flex; align-items: center; justify-content: center; border: 2px solid #fff; border-radius: 50%; color: #fff; font-weight: 700; }
-.stop.r0 { background: #111; } .stop.r1 { background: #a3005c; } .stop.r2 { background: #00693e; }
+.stop { background: #111; }
+.stop.open { outline: 3px solid #111; }
 .stop.finished { background: #fff; color: #000; border-color: #000; }
 #map .leaflet-control-attribution { font-size: .7rem; line-height: 1.2; }
 /* live: the panel is laid out before anything runs, then each layer fills its own card */
-.live #sheet { z-index: 1001; }
 #live { left: 0; right: 0; bottom: 0; scrollbar-gutter: stable; border-width: 1px 0 0; max-height: 62%; overflow: auto; padding-bottom: env(safe-area-inset-bottom); }
 #live .bars, #live dl, #live .id { font-variant-numeric: tabular-nums; }
 #pick { display: flex; border-bottom: 1px solid #000; }
@@ -125,13 +109,16 @@ input { flex: 1; min-width: 0; height: 48px; padding: 0 .75rem; border: 1px soli
   #stages button { font-size: .7rem; gap: 0 3px; padding-inline: 1px; }
   #stages i { width: 11px; height: 11px; font-size: 8px; }
   #head .call { font-size: 1.3rem; }
-  .live #map .leaflet-bottom { bottom: 172px; }
-  .live.open #map .leaflet-bottom { bottom: 62%; }
+  #map .leaflet-bottom { bottom: 172px; }
+  .open #map .leaflet-bottom { bottom: 62%; }
+  #globe { bottom: 184px; } .open #globe { bottom: calc(62% + 12px); }
 }
 @media (min-width: 900px) {
   #live { left: auto; top: 0; width: 30rem; max-height: none; border-width: 0 0 0 1px; }
-  .live #sheet { left: auto; width: 30rem; }
-  .live #tools { right: calc(30rem + 12px); }
-  .live #map .leaflet-right { right: 30rem; }
+  #tools { right: calc(30rem + 12px); }
+  #map .leaflet-right { right: 30rem; }
 }
 #lines span { display: contents; } #lines.calls span { display: none; }
+#check { margin: 0 0 14px; padding: 10px; border: 1px solid #000; } #check p { margin: 8px 0; }
+#check .stop { flex: none; width: 28px; height: 28px; } #check .say { flex: 1; color: #000; font-weight: 700; }
+#check svg { width: 24px; height: 24px; } #check .undo { flex: 0 0 56px; background: #fff; color: #000; }

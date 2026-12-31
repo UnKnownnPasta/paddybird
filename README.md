@@ -9,7 +9,7 @@ The question the project asks: how many wrong unit calls does a flood map leave 
 | Path | What |
 |---|---|
 | `notebooks/` | The five layers as runnable notebooks (`01` to `06`), the `paddybird` helper package, committed artifacts and a small offline data cache |
-| `app/` | The phone map: `tool.py` (layer 5), `live.py` (analyse any field in India from the newest radar image), `route.py` (plan the drive to check it, off flooded roads), `server.py` (API) and `static/` (the map). See `docs/DEPLOYMENT.md` |
+| `app/` | The phone map: `tool.py` (layer 5), `live.py` (analyse any field in India from the newest radar image), `route.py` (plan the drive to check it, off flooded roads), `server.py` (API) and `static/` (the page). See `docs/DEPLOYMENT.md` |
 | `paper/ncdte/` | NCDTE-2026 paper (Word) and the script that builds it |
 | `docs/` | `LAYERS.md`, the proposal, the partial mini project report and its build sources |
 | `research/` | The calibration, threshold-allocation and routing simulations that came before the notebooks |
@@ -31,11 +31,11 @@ Notebook 04 takes about 10 minutes on CPU; the others take 1 to 3 minutes. Noteb
 
 ```bash
 python -m pip install -r app/requirements-dev.txt
-PADDYBIRD_CODES="Officer 1:pick-a-code" python -m uvicorn --app-dir app server:app    # http://localhost:8000
+python -m uvicorn --app-dir app server:app    # http://localhost:8000
 python -m pytest app
 ```
 
-After re-running layers 1 to 4, run `python app/build_data.py` to refresh what the map shows.
+After re-running layers 1 to 4, run `python app/build_data.py` to refresh the data behind notebook 05 and the rules the app copies.
 
 ## Rules the notebooks follow
 
@@ -43,7 +43,7 @@ Splits are by flood event, never by tile. Everything is fit on train and validat
 
 ## Limits
 
-Paddy is a proxy (WorldCover cropland). The map counts about 60% of the labelled flooded cropland area. Field checks are simulated. Road flooding is simulated everywhere except the app's Live view, where it is read from the flood map and has not been checked. Two test events, and only India has test units. See Section 6 of the paper for the full list.
+Paddy is a proxy (WorldCover cropland). The map counts about 60% of the labelled flooded cropland area. Field checks are simulated. Road flooding is simulated everywhere except the app, where it is read from the flood map and has not been checked. Two test events, and only India has test units. See Section 6 of the paper for the full list.
 
 ## Team
 

@@ -1,7 +1,9 @@
-"""python -m pytest app. Uses SQLite, or Postgres when TEST_DATABASE_URL is set (CI runs both)."""
+"""python -m pytest app"""
 import copy
-import os
-import uuid
+import json
+import pathlib
+import shutil
+import subprocess
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,24 +11,7 @@ from fastapi.testclient import TestClient
 import server
 import tool
 
-AUTH = {"Authorization": "Bearer secret-1"}
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    for name in ("DATABASE_URL", "VERCEL"):
-        monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("PADDYBIRD_CODES", "Officer 1:secret-1,Officer 2:secret-2")
-    monkeypatch.setenv("PADDYBIRD_SQLITE", str(tmp_path / "t.db"))
-    if os.getenv("TEST_DATABASE_URL"):
-        monkeypatch.setenv("DATABASE_URL", os.environ["TEST_DATABASE_URL"])
-        with server.database() as run:
-            run("DELETE FROM checks")
-    return TestClient(server.app)
-
-
-def check(**kw):
-    return {"id": str(uuid.uuid4()), "unit_id": "G0303", "stratum": 1, "flooded": True, "checked_at": "2026-12-29T10:00:00Z", **kw}
+STATIC = pathlib.Path(server.__file__).parent / "static"
 
 
 def test_every_unit_has_a_call_and_a_valid_receipt():
@@ -62,48 +47,17 @@ def test_claim_orders_and_never_rejects():
         tool.claim("G0303", 0)
 
 
-def test_saving_updates_the_unit_and_resending_does_not_double_count(client):
-    before = {u["id"]: u for u in client.get("/api/today").json()["units"]}["G0303"]
-    body = check(flooded=False, stratum=0)
-    for _ in range(2):
-        assert client.post("/api/checks", json=body, headers=AUTH).status_code == 200
-    after = {u["id"]: u for u in client.get("/api/today").json()["units"]}["G0303"]
-    assert after["n_checks"] == 1 and after["share"] == before["share"] and tool.verify(after)
-    saved = client.get("/api/checks", headers=AUTH).json()
-    assert len(saved) == 1 and saved[0]["officer"] == "Officer 1"
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_phone_updates_a_call_as_the_tool_does():
+    page = (STATIC / "app.js").read_text(encoding="utf-8")
+    rules = page[page.index("function estimate("):page.index("function verdict(")]
+    W, f, k, n = [0.8, 0.2], [0.1, 0.7], [3, 4], [7, 5]
+    out = subprocess.run(["node", "-e", f"{rules}; const [s, d] = estimate({W}, {f}, {k}, {n}, {tool.M}); console.log(JSON.stringify([s, d, above(1.2), above(-1.2)]))"],
+                         capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == pytest.approx([*tool.estimate(W, f, k, n), 0.8849303, 0.1150697], abs=1e-6)
 
 
-def test_private_fields_stay_private(client):
-    client.post("/api/checks", json=check(lat=16.123456, lon=82.0), headers=AUTH)
-    public = client.get("/api/today").text
-    assert "16.123456" not in public and "Officer 1\"" not in str(client.get("/api/today").json()["units"])
-
-
-@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer wrong"}, {"Authorization": "Bearer "}])
-def test_codes_are_required(client, monkeypatch, headers):
-    assert client.post("/api/checks", json=check(), headers=headers).status_code == 401
-    assert client.get("/api/checks", headers=headers).status_code == 401
-    monkeypatch.setenv("PADDYBIRD_CODES", "")
-    assert client.post("/api/checks", json=check(), headers=headers).status_code == 401
-
-
-@pytest.mark.parametrize("bad", [{"unit_id": "nope"}, {"stratum": 2}, {"id": "x"}, {"lat": 91}, {"checked_at": "2026-12-29"}])
-def test_bad_input_is_refused(client, bad):
-    assert client.post("/api/checks", json=check(**bad), headers=AUTH).status_code == 422
-
-
-def test_vercel_without_a_database_refuses_to_save(client, monkeypatch):
-    monkeypatch.delenv("DATABASE_URL", raising=False)
-    monkeypatch.setenv("VERCEL", "1")
-    assert client.get("/api/today").status_code == 200
-    assert client.get("/api/health").json()["storage"] == "none"
-    assert client.post("/api/checks", json=check(), headers=AUTH).status_code == 503
-
-
-def test_app_shell_is_served(client):
-    for path in ("/", "/app.js", "/style.css", "/sw.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/vendor/leaflet.js", "/map.json"):
+def test_app_shell_is_served():
+    client = TestClient(server.app)
+    for path in ("/", "/app.js", "/style.css", "/sw.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/vendor/leaflet.js", "/api/health"):
         assert client.get(path).status_code == 200, path
-    drawn = client.get("/map.json").json()
-    assert set(drawn["units"]) == set(tool.UNITS) and len(drawn["routes"]) == len(tool.routes())
-    for chip in drawn["flood"]:
-        assert client.get(f"/flood/{chip}.png").status_code == 200, chip

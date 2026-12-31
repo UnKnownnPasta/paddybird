@@ -17,26 +17,20 @@
 <svg hidden>
   <symbol id="wet" viewBox="0 0 24 24"><path d="M12 2C8 8 5 11.5 5 15a7 7 0 0 0 14 0c0-3.5-3-7-7-13z"/></symbol>
   <symbol id="dry" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.2 4.2 7 7M17 17l2.8 2.800M4.2 19.8 7 17M17 7l2.8-2.8" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="send" viewBox="0 0 24 24"><path d="M12 3v13M6 9l6-6 6 6M4 15v6h16v-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="me" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-  <symbol id="next" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="world" viewBox="0 0 24 24"><path d="M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M2 12h20M12 2c-6 6-6 14 0 20M12 2c6 6 6 14 0 20" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="go" viewBox="0 0 24 24"><path d="M12 2l8 19-8-4-8 4z"/></symbol>
   <symbol id="undo" viewBox="0 0 24 24"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12H8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
-<main id="map" aria-label="Map of units"></main>
-<div id="area" role="group" aria-label="Area">
-  <button data-area="live">Live</button><button data-area="godavari">Simulated</button><button data-area="india">Radar</button>
-</div>
+<main id="map" aria-label="Map. Tap a field"></main>
+<form id="where"><input id="coords" aria-label="Latitude, longitude" placeholder="9.42, 76.45" autocomplete="off" enterkeyhint="go"></form>
+<button id="globe" aria-label="Open this place in Google Maps"><svg><use href="#world"/></svg></button>
 <div id="tools">
-  <button id="outbox" aria-label="Checks waiting to send"><svg><use href="#send"/></svg><b></b></button>
   <button id="locate" aria-label="Show my location and attach it to checks" aria-pressed="false"><svg><use href="#me"/></svg></button>
-  <button id="least" aria-label="Go to the next least certain unit"><svg><use href="#next"/></svg></button>
 </div>
-<div id="key" role="img" aria-label="Orange: 25 percent flooded or less. Blue: more than 25 percent. Stronger colour: more certain."><i></i><i></i><i></i><span>25%</span><i></i><i></i><i></i></div>
 <p id="status" role="status"></p>
-<section id="sheet" aria-label="Selected unit" hidden></section>
-<section id="live" aria-label="Live analysis" hidden>
+<section id="live" aria-label="Analysis">
   <div id="pick">
     <input type="date" id="day" aria-label="Latest image up to this day" min="2017-05-01">
     <div role="group" aria-label="Field size"><button data-size="500">500 m</button><button data-size="1000">1 km</button><button data-size="3000">3 km</button></div>
@@ -55,7 +49,7 @@
     <article data-layer="1"><h2><i></i>1 Data</h2><div id="shots"></div><div class="figures"></div><div class="bars"></div></article>
     <article data-layer="2"><h2><i></i>2 Map</h2><div class="pair"><div id="flood"></div><div id="histogram"></div></div><div class="figures"></div><div class="bars"></div></article>
     <article data-layer="3"><h2><i></i>3 Estimate</h2><div id="curve"></div><div class="bars"></div></article>
-    <article data-layer="4"><h2><i></i>4 Route</h2><div id="shift"></div><p id="lines" class="legend" hidden><span><i class="route"></i>drive<i class="shut"></i>flooded road</span><i class="over"></i>flooded<i class="under"></i>not flooded</p><dl id="trip" class="facts" hidden></dl><div class="bars"></div></article>
+    <article data-layer="4"><h2><i></i>4 Route</h2><div id="shift"></div><p id="lines" class="legend" hidden><span><i class="route"></i>drive<i class="shut"></i>flooded road</span><i class="over"></i>flooded<i class="under"></i>not flooded</p><div id="check" hidden></div><dl id="trip" class="facts" hidden></dl><div class="bars"></div></article>
     <p class="legend"><i class="w"></i>wait<i class="d"></i>download<i class="c"></i>compute</p>
     <dl id="totals" class="facts"></dl>
     <p id="receipt" class="id"></p>

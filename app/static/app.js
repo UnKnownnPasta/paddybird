@@ -1,21 +1,16 @@
 "use strict";
-// One map. Tap a unit to see its call; tap wet or dry at a planned stop to record a check.
-// Checks wait in this phone's storage until the server confirms them.
+// One map. Tap a field to see whether it is flooded and the drive to check it; tap a stop to record what is there.
+// Checks stay in this phone's storage. Nothing about them is sent anywhere.
 const $ = (id) => document.getElementById(id);
 const load = (key, fallback) => JSON.parse(localStorage.getItem(key) ?? JSON.stringify(fallback));
 const store = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-const outbox = () => load("outbox", []);
 const say = (text) => { $("status").textContent = text; };
 const pct = (x) => Math.round(100 * x) + "%";
 const sure = (p) => Math.min(99, Math.round(100 * p)) + "% sure";       // an estimate is never certain
-const UNDO_MS = 6000;                       // a check can be undone for this long before it is sent
-const ROUTE = ["#111", "#a3005c", "#00693e"];
 const COLOR = { above: "#0a58ca", below: "#d97700" };
-
 const INDIA = [[8, 69], [34, 96]], FIELD_ZOOM = 14;
-let run = null;                             // the live analysis on screen
-let today, shapes, area = load("view", "live"), chosen = null, group = null, place = null, sending = false;
-const boxes = {};
+let run = null;                             // the analysis on screen
+let place = null;                           // this phone's position, while the location button is on
 
 const map = L.map("map", { zoomControl: false, attributionControl: false, zoomSnap: 0.25 });
 L.control.attribution({ prefix: false }).addTo(map);
@@ -23,7 +18,6 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 17, cla
 const satellite = L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg", { maxZoom: 17, maxNativeZoom: 14,
   attribution: "Sentinel-2 cloudless (s2maps.eu) by EOX, contains modified Copernicus Sentinel data 2025. Roads: OpenFreeMap © OpenMapTiles" });
 const drawn = L.layerGroup().addTo(map);
-const far = L.layerGroup();                 // dots that stand in for units too small to see
 const me = L.circleMarker([0, 0], { radius: 8, color: "#fff", weight: 3, fillColor: "#111", fillOpacity: 1 });
 
 // Text is always set as text, never as HTML
@@ -41,50 +35,9 @@ function icon(name) {
   return svg;
 }
 
-const unit = (id) => today.units.find((u) => u.id === id);
-const stopOf = (id) => today.routes.flatMap((r) => r.stops).find((s) => s.unit_id === id);
-const counts = (id, h) => unit(id).inputs.n[h] + outbox().filter((c) => c.unit_id === id && c.stratum === h && !c.problem).length;
-const left = (s, h) => (h ? s.flooded : s.dry) - counts(s.unit_id, h);
-
-function style(u) {
-  const shade = 0.1 + 1.4 * (u.p_right - 0.5);
-  return { color: u.id === chosen ? "#000" : COLOR[u.call], weight: u.id === chosen ? 4 : u.area === "india" ? 3 : 1,
-    fillColor: COLOR[u.call], fillOpacity: u.area === "india" ? 0 : shade };
-}
-
-function draw(fit) {
-  if (area === "live" && !fit) return;          // a live result stays until the next tap
-  drawn.clearLayers(); far.clearLayers();
-  for (const b of document.querySelectorAll("#area button")) b.setAttribute("aria-pressed", b.dataset.area === area);
-  document.body.classList.toggle("live", area === "live");
-  $("live").hidden = area !== "live"; $("key").hidden = $("least").hidden = area === "live";
-  if (area === "live") { panel(); map.fitBounds(INDIA, { paddingBottomRight: innerWidth >= 900 ? [$("live").offsetWidth, 0] : [0, $("live").offsetHeight] }); zoomed(); return; }
-  const list = today.units.filter((u) => u.area === area);
-  if (area === "india") {
-    for (const [chip, box] of Object.entries(shapes.flood)) {
-      L.imageOverlay("/flood/" + chip + ".png", box, { attribution: "Copernicus Sentinel, Sen1Floods11, ESA WorldCover" }).addTo(drawn);
-      const above = list.some((u) => u.id.startsWith(chip + "_") && u.call === "above");
-      L.circleMarker(L.latLngBounds(box).getCenter(), { radius: 11, color: "#fff", weight: 2, fillColor: COLOR[above ? "above" : "below"], fillOpacity: 1 })
-        .on("click", () => map.fitBounds(box)).addTo(far);
-    }
-  }
-  for (const u of list) boxes[u.id] = L.rectangle(shapes.units[u.id], style(u)).on("click", () => choose(u.id)).addTo(drawn);
-  if (area === "godavari") {
-    L.polyline(shapes.wet_roads, { color: "#0a58ca", weight: 2, interactive: false }).addTo(drawn);
-    shapes.routes.forEach((line, i) => L.polyline(line, { color: ROUTE[i], weight: 4, interactive: false }).addTo(drawn));
-    today.routes.forEach((r, i) => r.stops.forEach((s, k) => {
-      const finished = left(s, 0) <= 0 && left(s, 1) <= 0;
-      L.marker(L.latLngBounds(shapes.units[s.unit_id]).getCenter(), { alt: r.officer + ", stop " + (k + 1),
-        icon: L.divIcon({ className: "stop r" + i + (finished ? " finished" : ""), html: String(k + 1), iconSize: [24, 24] }) })
-        .on("click", () => choose(s.unit_id)).addTo(drawn);
-    }));
-  }
-  if (fit) map.fitBounds(L.latLngBounds(list.map((u) => shapes.units[u.id]).flat()), { padding: [8, 8] });
-  zoomed();
-}
+const past = () => innerWidth >= 900 ? [$("live").offsetWidth, 0] : [0, $("live").offsetHeight];      // the part of the map the panel covers
 function zoomed() {
-  area === "india" && map.getZoom() < 11 ? far.addTo(map) : far.remove();
-  area === "live" && map.getZoom() >= FIELD_ZOOM - 2 ? satellite.addTo(map) : satellite.remove();
+  map.getZoom() >= FIELD_ZOOM - 2 ? satellite.addTo(map) : satellite.remove();
   if (!run) panel();
 }
 
@@ -158,8 +111,9 @@ async function analyse(at) {
   r.layers[0] = { state: "on", at: 0, since: r.start };
   const dLat = size / 2 / 110570, dLon = size / 2 / (111320 * Math.cos(at.lat * Math.PI / 180));
   r.field = L.rectangle([[at.lat - dLat, at.lng - dLon], [at.lat + dLat, at.lng + dLon]], { color: "#fff", weight: 4, fill: false, dashArray: "8 6", interactive: false }).addTo(drawn);
+  $("coords").value = at.lat.toFixed(5) + ", " + at.lng.toFixed(5);
   say(""); document.body.classList.add("open"); panel(); $("live").scrollTop = 0;
-  map.fitBounds(L.latLng(at).toBounds(5300), { paddingBottomRight: innerWidth >= 900 ? [$("live").offsetWidth, 0] : [0, $("live").offsetHeight] });
+  map.fitBounds(L.latLng(at).toBounds(5300), { paddingBottomRight: past() });
   r.clock = setInterval(panel, 100);
   try {
     const res = await fetch("/api/live", { method: "POST", signal: r.stop.signal, headers: { "Content-Type": "application/json" },
@@ -180,13 +134,14 @@ function lost(r) { r.begun = {}; r.layers[4] = { state: "failed" }; r.route = { 
 // Layer 4 on the map: every square's call, the roads the flood map closes, the drive and its stops in order
 function drive(e) {
   const still = { interactive: false }, line = (at, color, weight) => L.polyline(at, { color, weight, ...still }).addTo(drawn);
-  for (const u of e.units) L.polygon(u.ring, { color: COLOR[u.call], weight: 2, fill: false, ...still }).addTo(drawn);
+  run.squares = e.units.map((u) => L.polygon(u.ring, { color: COLOR[u.call], weight: 2, fill: false, ...still }).addTo(drawn));
   if (e.note) return run.field.bringToFront();
   line(e.closed, "#fff", 6); line(e.closed, "#e6003d", 3);
   if (e.line.length) { line(e.line, "#fff", 7); line(e.line, "#111", 4); }
-  const mark = (at, className, html, size) => L.marker(at, { ...still, keyboard: false, icon: L.divIcon({ className, html, iconSize: [size, size] }) }).addTo(drawn);
-  mark(e.start, "start", "", 18);
-  e.stops.forEach((s, i) => mark(s.at, "stop r0", String(i + 1), 24));
+  const mark = (at, more, className, html, size) => L.marker(at, { ...more, icon: L.divIcon({ className, html, iconSize: [size, size] }) }).addTo(drawn);
+  mark(e.start, { ...still, keyboard: false }, "start", "", 18);
+  run.marks = e.stops.map((s, i) => mark(s.at, { alt: "Stop " + (i + 1) }, "stop", String(i + 1), 28).on("click", () => open(i)));
+  visits();
   run.field.bringToFront();
 }
 
@@ -198,7 +153,6 @@ function overlay(e) {
 
 // ---- live: the panel. Its layout is fixed in index.html; these fill it in
 function panel() {
-  if (area !== "live") return;
   const r = run ?? warm, now = performance.now(), a = r.answer, kind = a?.call === "above" ? "wet" : "dry";
   const hint = map.getZoom() < FIELD_ZOOM - 2 ? "Tap a place" : "Tap a field", key = r.error ?? a?.receipt ?? (run ? "run" : hint);
   if ($("head").dataset.key !== key) {
@@ -207,7 +161,7 @@ function panel() {
     $("head").replaceChildren(...(r.error || !run ? [el("span", { className: "say" }, r.error ?? hint)]
       : a ? [icon(kind), el("span", { className: "big call" }, kind === "wet" ? "Flooded" : "Not flooded"), el("span", { className: "say" }, pct(a.share) + " of " + (a.cropland_only ? "the crops" : "all land, no crops here,") + " under water on " + day(a.after) + ", " + sure(a.p_right) + (planting(a) ? ". May be water for planting" : ""))]
       : [el("span", { className: "big", id: "timer" })]),
-      ...(run ? [el("button", { "aria-label": "Close", onclick: () => { stopLive(); drawn.clearLayers(); zoomed(); } }, icon("close"))] : []));
+      ...(run ? [el("button", { "aria-label": "Close", onclick: () => { stopLive(); store("last", null); drawn.clearLayers(); zoomed(); } }, icon("close"))] : []));
   }
   if ($("timer")) $("timer").textContent = ms(now - r.start);
 
@@ -286,13 +240,14 @@ function curve(a) {
 // Layer 4: the officer's day. Each block is a stop, the gaps are driving
 function shift(e) {
   const W = 420, H = 46, ok = e && !e.problem && !e.note, day = ok ? e.day : 240, x = (m) => W * m / day;
+  if (!ok) $("check").hidden = true;
   $("lines").hidden = !(ok || e?.units?.length); $("trip").hidden = !ok;
   $("lines").classList.toggle("calls", !ok);
   if (e && !ok) return $("shift").replaceChildren(el("p", {}, e.problem ?? e.note));
   chart("shift", ok ? `${e.stops.length} stops in ${e.minutes} minutes, ${e.drive} of them driving` : "Not planned yet", W, H, shape("rect", { x: 0, y: 0, width: W, height: 26, class: "axis" }),
     ...(ok ? e.stops : []).flatMap((s, i) => { const t = word(x(s.minute + e.visit / 2), 17, i + 1); t.setAttribute("class", "no"); return [shape("rect", { x: x(s.minute), y: 0, width: x(e.visit), height: 26 }), t]; }),
     word(0, H - 4, "0", "start"), word(W / 2, H - 4, day / 120 + " h"), word(W, H - 4, day / 60 + " h", "end"));
-  if (ok) $("trip").replaceChildren(...table([["Stops", e.stops.length], ["Squares in doubt", e.doubt + " of " + e.units.length], ["Checks to make", e.checks], ["Driving", e.drive + " min"],
+  if (ok) $("trip").replaceChildren(...table([["Stops", e.stops.length], ["Squares in doubt", e.doubt + " of " + e.units.length], ["Checks made", e.stops.reduce((n, s) => n + made(s).length, 0) + " of " + e.checks], ["Driving", e.drive + " min"],
     ["Roads flooded", e.closed_km + " of " + e.road_km + " km"], ["In doubt, out of reach", e.cut_off], ["Flooded roads a dry-map route hits", e.usual_blocked],
     ["Squares likely called wrong", e.wrong_before.toFixed(1)], ["After the checks", e.wrong_after.toFixed(1)]]));
 }
@@ -324,119 +279,74 @@ function totals(r) {
     ["Image taken", day(a.after)], ["Compared with", day(a.before)], ["Likely", pct(a.low) + " to " + pct(a.high)]]));
 }
 
-function choose(id) {
-  const before = chosen;
-  chosen = id; group = null;
-  for (const i of [before, id]) if (i && boxes[i]) boxes[i].setStyle(style(unit(i)));
-  if (id) boxes[id].bringToFront();
-  sheet();
-  if (id) map.fitBounds(shapes.units[id], { maxZoom: area === "india" ? 14 : 13, paddingBottomRight: [0, $("sheet").offsetHeight] });
+// ---- field checks: an officer at a stop says what each plot is. The map's call stands until enough are in
+const spot = () => [run.answer.inputs.after, run.at.lat, run.at.lng].join("|");       // the same place and image give the same squares
+const made = (s) => load("checks", {})[spot()]?.[s.unit] ?? [];
+const count = (s, h, wet) => made(s).filter((c) => c.h === h && (!wet || c.flooded)).length;
+
+// The same update as tool.estimate: each map group's flooded rate, pulled towards the map's own rate
+function estimate(W, f, k, n, m) {
+  const p = [0, 1].map((h) => (k[h] + m * f[h]) / (n[h] + m));
+  return [W[0] * p[0] + W[1] * p[1], Math.max(Math.sqrt([0, 1].reduce((v, h) => v + W[h] ** 2 * p[h] * (1 - p[h]) / (n[h] + m + 1), 0)), 1e-3)];
+}
+function above(z) {                          // the normal curve's share below z (Abramowitz and Stegun 7.1.26)
+  const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+  const tail = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-x * x) / 2;
+  return z > 0 ? 1 - tail : tail;
+}
+function verdict(s) {
+  const { units, enough, m } = run.route, u = units[s.unit], tau = run.answer.tau;
+  if (made(s).length < enough) return { call: u.call, share: u.share, p: u.p_right };
+  const [share, sd] = estimate(s.W, s.f, [count(s, 0, true), count(s, 1, true)], [count(s, 0), count(s, 1)], m), p = above((share - tau) / sd);
+  return share > tau ? { call: "above", share, p } : { call: "below", share, p: 1 - p };
 }
 
-function gauge(u, kind) {
-  const mark = (cls, from, to) => { const i = el("i", { className: cls }); i.style.left = 100 * from + "%"; if (to !== undefined) i.style.width = 100 * (to - from) + "%"; return i; };
-  const tau = today.tau, label = el("small", {}, pct(tau)); label.style.left = pct(tau);
-  return el("div", { className: "gauge " + kind, role: "img", "aria-label": pct(u.share) + " flooded, likely " + pct(u.low) + " to " + pct(u.high) + ". The line is at " + pct(tau) + "." },
-    mark("range", u.low, u.high), mark("share", u.share), mark("line", tau), label);
+function visits() {                          // squares and stop marks follow the checks
+  run.route.stops.forEach((s, i) => {
+    run.squares[s.unit].setStyle({ color: COLOR[verdict(s).call], weight: i === run.stop ? 6 : 2 });
+    const mark = run.marks[i].getElement();
+    mark.classList.toggle("finished", made(s).length >= run.route.enough);
+    mark.classList.toggle("open", i === run.stop);
+  });
 }
 
-function sheet() {
-  if (area === "live") return;
-  const box = $("sheet");
-  box.hidden = !chosen;
-  if (!chosen) return;
-  const u = unit(chosen), stop = stopOf(chosen), kind = u.call === "above" ? "wet" : "dry";
-  const at = L.latLngBounds(shapes.units[chosen]).getCenter();
-  const parts = [
-    el("div", { className: "row " + kind }, icon(kind), el("span", { className: "big" }, pct(u.share)), el("span", { title: u.evidence + ". Receipt " + u.receipt }, sure(u.p_right)),
-      el("a", { className: "icon", href: "https://www.google.com/maps/dir/?api=1&destination=" + at.lat + "," + at.lng, target: "_blank", rel: "noopener noreferrer", "aria-label": "Directions" }, icon("go")),
-      el("button", { "aria-label": "Close", onclick: () => choose(null) }, icon("close"))),
-    gauge(u, kind)];
-  if (u.area === "godavari" && !stop && today.no_road.includes(chosen)) parts.push(el("p", {}, "No open road here today"));
-  if (stop) parts.push(el("p", {}, Math.min(counts(chosen, 0) + counts(chosen, 1), today.enough) + " of " + today.enough + " checks. Until then this is the map's call"));
-  if (stop) {
-    if (group === null || left(stop, group) <= 0) group = left(stop, 1) > 0 ? 1 : left(stop, 0) > 0 ? 0 : null;
-    const dots = [1, 0].flatMap((h) => Array.from({ length: h ? stop.flooded : stop.dry }, (_, i) => {
-      const done = i < counts(chosen, h), next = h === group && i === counts(chosen, h);
-      return el("button", { className: (h ? "wet" : "dry") + (done ? " done" : ""), disabled: done, "aria-pressed": next,
-        "aria-label": "Plot the map shows " + (h ? "flooded" : "dry") + (done ? ", checked" : ""), onclick: () => { group = h; sheet(); } });
-    }));
-    const answer = (flooded) => el("button", { className: flooded ? "wet" : "dry", disabled: group === null, onclick: () => record(flooded) }, icon(flooded ? "wet" : "dry"), flooded ? "Wet" : "Dry");
-    parts.push(el("div", { className: "row dots" }, ...dots), el("div", { className: "row answer" }, answer(true), answer(false),
-      ...(outbox().some((c) => c.unit_id === chosen && !c.problem) ? [undoButton()] : [])));
-  }
-  box.replaceChildren(...parts);
+function open(i) {
+  run.stop = i; run.group = 1;
+  visits(); check();
+  $("check").scrollIntoView({ block: "center" });
 }
 
-const undoButton = () => {
-  const b = el("button", { "aria-label": "Undo last check", onclick: () => {
-    const last = outbox().filter((c) => c.unit_id === chosen && !c.problem).pop();
-    if (last && !sending) store("outbox", outbox().filter((c) => c.id !== last.id));
-    changed();
-  } }, icon("undo"));
-  b.style.flex = "0 0 56px"; b.style.background = "#fff"; b.style.color = "#000";
-  return b;
-};
-
-function record(flooded) {
-  store("outbox", [...outbox(), { id: crypto.randomUUID(), unit_id: chosen, stratum: group, flooded, checked_at: new Date().toISOString(),
-    ...(place && { lat: place.lat, lon: place.lng }) }]);
-  changed();
-  setTimeout(send, UNDO_MS + 200);
+function check() {
+  const s = run.route.stops[run.stop], v = verdict(s), kind = v.call === "above" ? "wet" : "dry", planned = [s.dry, s.flooded], left = (h) => planned[h] - count(s, h);
+  if (left(run.group) <= 0) run.group = left(1) > 0 ? 1 : 0;
+  const full = left(run.group) <= 0;
+  const dots = [1, 0].flatMap((h) => Array.from({ length: planned[h] }, (_, i) => {
+    const done = made(s).filter((c) => c.h === h)[i];
+    return el("button", { className: (h ? "wet" : "dry") + (done ? " done " + (done.flooded ? "found-wet" : "found-dry") : ""), disabled: !!done, "aria-pressed": !full && h === run.group && i === count(s, h),
+      "aria-label": "Plot the map shows " + (h ? "flooded" : "dry") + (done ? ", found " + (done.flooded ? "wet" : "dry") : ""), onclick: () => { run.group = h; check(); } });
+  }));
+  const answer = (flooded) => el("button", { className: flooded ? "wet" : "dry", disabled: full, onclick: () => record(s, [...made(s), { h: run.group, flooded, at: new Date().toISOString(), ...(place && { lat: place.lat, lng: place.lng }) }]) },
+    icon(flooded ? "wet" : "dry"), flooded ? "Wet" : "Dry");
+  $("check").hidden = false;
+  $("check").replaceChildren(
+    el("div", { className: "row " + kind }, el("span", { className: "stop" }, String(run.stop + 1)), el("span", { className: "say" }, (kind === "wet" ? "Flooded, " : "Not flooded, ") + pct(v.share) + " under water, " + sure(v.p)),
+      el("a", { className: "icon", href: "https://www.google.com/maps/dir/?api=1&destination=" + s.at, target: "_blank", rel: "noopener noreferrer", "aria-label": "Directions" }, icon("go")),
+      el("button", { "aria-label": "Close stop", onclick: () => { run.stop = undefined; $("check").hidden = true; visits(); } }, icon("close"))),
+    el("p", {}, made(s).length + " of " + run.route.enough + " checks. " + (made(s).length < run.route.enough ? "Until then this is the map's call" : "Map and checks together")),
+    el("div", { className: "row dots" }, ...dots),
+    el("div", { className: "row answer" }, answer(true), answer(false),
+      ...(made(s).length ? [el("button", { className: "undo", "aria-label": "Undo last check", onclick: () => record(s, made(s).slice(0, -1)) }, icon("undo"))] : [])));
 }
 
-function changed() {
-  $("outbox").querySelector("b").textContent = outbox().length || "";
-  if (today && shapes) { draw(); if (!$("code")) sheet(); }
+function record(s, list) {
+  const all = load("checks", {});
+  (all[spot()] ??= {})[s.unit] = list;
+  store("checks", all);
+  store("last", { at: run.at, day: $("day").value, size: load("size", 1000) });       // so a reload brings this route back
+  visits(); check(); shift(run.route);
+  $("heard").textContent = made(s).length + " checks at stop " + (run.stop + 1);
 }
 
-function signIn() {
-  stopLive();
-  if (chosen) choose(null);
-  const code = el("input", { type: "password", id: "code", value: load("code", ""), placeholder: "Officer code", "aria-label": "Officer code", autocomplete: "off" });
-  const bad = outbox().filter((c) => c.problem);
-  const form = el("form", { className: "row" }, code, el("button", { className: "solid", "aria-label": "Save code and send" }, icon("send")),
-    el("button", { type: "button", "aria-label": "Close", onclick: () => { $("sheet").replaceChildren(); $("sheet").hidden = true; } }, icon("close")));
-  form.onsubmit = (e) => { e.preventDefault(); store("code", code.value.trim()); $("sheet").replaceChildren(); $("sheet").hidden = true; say(""); send(); };
-  $("sheet").replaceChildren(form, ...(bad.length ? [el("div", { className: "row" }, bad.length + " refused",
-    el("button", { onclick: () => { store("outbox", outbox().filter((c) => !c.problem)); changed(); signIn(); } }, "Delete"))] : []));
-  $("sheet").hidden = false;
-  code.focus();
-}
-
-async function refresh() {
-  try {
-    const [a, b] = await Promise.all([fetch("/api/today"), shapes ? null : fetch("/map.json")]);
-    if (!a.ok || (b && !b.ok)) throw new Error("bad answer");
-    today = await a.json();
-    if (b) shapes = await b.json();
-    say(a.headers.has("x-saved-copy") ? "Offline" : "");
-  } catch { say("Offline"); }
-}
-
-async function send() {
-  const ready = () => outbox().filter((c) => !c.problem && Date.now() - Date.parse(c.checked_at) >= UNDO_MS);
-  if (sending || !ready().length) return;
-  if (!load("code", "")) { say("Officer code needed"); return; }
-  sending = true;
-  let sent = 0, message = "";
-  try {
-    for (const check of ready()) {
-      const r = await fetch("/api/checks", { method: "POST", body: JSON.stringify(check),
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + load("code", "") } });
-      if (r.ok) { store("outbox", outbox().filter((x) => x.id !== check.id)); sent++; continue; }
-      if (r.status === 422) { store("outbox", outbox().map((x) => x.id === check.id ? { ...x, problem: true } : x)); message = "Check refused"; continue; }
-      message = r.status === 401 ? "Wrong officer code" : "Not sent, kept on phone";
-      break;
-    }
-  } catch { message = "Offline"; }
-  sending = false;
-  if (sent) await refresh();
-  if (message) say(message);
-  changed();
-}
-
-$("area").onclick = (e) => { if (!e.target.dataset.area) return; stopLive(); $("sheet").hidden = true; if (chosen) choose(null); say(""); area = e.target.dataset.area; store("view", area); draw(true); };
 for (const b of document.querySelectorAll("[data-size]")) b.onclick = () => { store("size", Number(b.dataset.size)); sizes(); if (run) analyse(run.at); };
 const sizes = () => { for (const b of document.querySelectorAll("[data-size]")) b.setAttribute("aria-pressed", Number(b.dataset.size) === load("size", 1000)); };
 sizes();
@@ -444,18 +354,31 @@ $("day").value = $("day").max = new Date(Date.now() + 330 * 60000).toISOString()
 $("day").onchange = () => { if (run && $("day").value && $("day").checkValidity()) analyse(run.at); };
 $("shots").append(...IMAGES.map(tile)); $("flood").append(tile("Flood"));
 for (const [n, b] of stages.entries()) b.onclick = () => cards[n].scrollIntoView({ block: "start" });
-map.on("click", (e) => { if (area !== "live" || !today) return; if (map.getZoom() < FIELD_ZOOM - 2) map.setView(e.latlng, FIELD_ZOOM); else analyse(e.latlng); });
-$("outbox").onclick = signIn;
-$("least").onclick = () => { const l = today.units.filter((u) => u.area === area); choose(l[(l.findIndex((u) => u.id === chosen) + 1) % l.length].id); };
+map.on("click", (e) => { if (map.getZoom() < FIELD_ZOOM - 2) map.setView(e.latlng, FIELD_ZOOM); else analyse(e.latlng); });
+// Coordinates as Google Maps copies them, or a Google Maps link with them in it
+$("where").onsubmit = (e) => {
+  e.preventDefault();
+  const text = $("coords").value, at = text.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/) ??       // a link's own place; its @ part is only the middle of the screen
+    text.match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
+  if (!at) return say("Type latitude, longitude");
+  $("coords").blur();
+  analyse(L.latLng(+at[1], +at[2]));
+};
+$("globe").onclick = () => {
+  const c = run?.at ?? map.getCenter(), at = c.lat.toFixed(5) + "," + c.lng.toFixed(5);
+  window.open("https://www.google.com/maps/" + (run ? "search/?api=1&query=" + at : "@" + at + "," + Math.round(map.getZoom()) + "z"), "_blank", "noopener");
+};
 $("locate").onclick = () => {
   const on = $("locate").getAttribute("aria-pressed") !== "true";
   $("locate").setAttribute("aria-pressed", on);
   if (on) map.locate({ watch: true, enableHighAccuracy: true }); else { map.stopLocate(); me.remove(); place = null; }
 };
-map.on("locationfound", (e) => { if (!place) area === "live" ? map.setView(e.latlng, FIELD_ZOOM) : map.panTo(e.latlng); place = e.latlng; me.setLatLng(place).addTo(map); });
+map.on("locationfound", (e) => { if (!place && !run) map.setView(e.latlng, FIELD_ZOOM); place = e.latlng; me.setLatLng(place).addTo(map); });
 map.on("locationerror", () => { say("No location"); map.stopLocate(); me.remove(); place = null; $("locate").setAttribute("aria-pressed", false); });
 map.on("zoomend", zoomed);
-addEventListener("online", async () => { await refresh(); changed(); send(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
 prepare();
-refresh().then(() => { if (!today || !shapes) return; draw(true); changed(); send(); });
+map.fitBounds(INDIA, { paddingBottomRight: past() });
+// ponytail: bringing a route back needs a connection. Save the whole plan if officers must reload it offline
+const last = load("last", null);
+if (last) { $("day").value = last.day; store("size", last.size); sizes(); analyse(L.latLng(last.at)); }

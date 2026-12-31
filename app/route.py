@@ -209,11 +209,12 @@ def plan(flood, use, west, north, code, lat, lon, sd, find_roads):
     clock, here, stops = 0.0, 0, []
     for v in order:
         clock += D[here, v + 1]
-        stops.append(dict(at=earth(*spot[[door[v]]].T)[0], unit=int(v), minute=round(float(clock)), dry=int(visit[v][0]), flooded=int(visit[v][1])))
+        stops.append(dict(at=earth(*spot[[door[v]]].T)[0], unit=int(v), minute=round(float(clock)), dry=int(visit[v][0]), flooded=int(visit[v][1]),
+                          W=[round(float((P[v] <= 0.5).mean()), 6), round(float((P[v] > 0.5).mean()), 6)], f=survey.pi[v].round(6).tolist()))
         clock += service[v]
         here = v + 1
     km = np.array([e["length_km"] for e in edges])
-    return dict(type="route", start=earth(*spot[[depot]].T)[0], stops=stops, line=line, closed=[shape[u, v] for u, v in ends[shut].tolist()],
+    return dict(type="route", m=tool.M, enough=tool.ENOUGH, start=earth(*spot[[depot]].T)[0], stops=stops, line=line, closed=[shape[u, v] for u, v in ends[shut].tolist()],
                 units=calls, doubt=int(doubt.sum()),
                 minutes=round(float(clock + D[here, 0])), drive=round(float(clock + D[here, 0] - service[order].sum())), checks=CHECKS * len(order), day=DAY_MIN, visit=CHECKS * CHECK_MIN,
                 road_km=round(float(km.sum()), 1), closed_km=round(float(km[shut].sum()), 1), cut_off=int(doubt.sum() - np.isfinite(D[0, 1 + near]).sum()), usual_blocked=len(crossed),

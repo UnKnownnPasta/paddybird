@@ -228,6 +228,8 @@ def test_the_day_keeps_off_flooded_roads(archive):
     r = events[-1]
     assert 71 < r["road_km"] < 73                 # 18 roads of 4 km, joined across the tile edges
     assert 0 < len(r["stops"]) <= r["doubt"] < len(r["units"]) == 25 and r["minutes"] <= r["day"] and r["checks"] == 12 * len(r["stops"])
+    for s in r["stops"]:                          # what the phone needs to update a call gives back the map share
+        assert s["dry"] + s["flooded"] == r["enough"] and abs(np.dot(s["W"], s["f"]) - r["units"][s["unit"]]["share"]) < 1e-3
     # the flooded strip covers x -600 to +600 m and cuts the grid in two, so the drive stays on one side of it
     x = lambda points: np.array([Transformer.from_crs(4326, CODE, always_xy=True).transform(lo, la)[0] - X for la, lo in points])
     side = x(r["line"])
