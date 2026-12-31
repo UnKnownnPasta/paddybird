@@ -134,4 +134,4 @@ input { flex: 1; min-width: 0; height: 48px; padding: 0 .75rem; border: 1px soli
   .live #tools { right: calc(30rem + 12px); }
   .live #map .leaflet-right { right: 30rem; }
 }
-#lines.calls span { display: none; }
+#lines span { display: contents; } #lines.calls span { display: none; }
