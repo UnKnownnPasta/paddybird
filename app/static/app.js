@@ -93,7 +93,7 @@ function ms(x) { return x >= 1000 ? (x / 1000).toFixed(1) + " s" : Math.round(x)
 const mb = (kb) => kb >= 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.round(kb) + " KB";
 const day = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-const LAYERS = ["Start", "Layer 1, data", "Layer 2, map", "Layer 3, estimate"], IMAGES = ["Before VV", "After VV", "Before VH", "After VH", "Cropland"];
+const LAYERS = ["Start", "Layer 1, data", "Layer 2, map", "Layer 3, estimate", "Layer 4, route"], IMAGES = ["Before VV", "After VV", "Before VH", "After VH", "Cropland"];
 const stages = [...document.querySelectorAll("#stages button")], cards = [...document.querySelectorAll("#cards article")];
 const blank = () => ({ stop: new AbortController(), start: performance.now(), layers: {}, begun: {}, steps: [], images: {}, picked: null });
 let warm = blank();                         // getting ready when the page opens; a run replaces it on screen
@@ -120,14 +120,15 @@ async function listen(r, res) {
 function take(r, e) {
   if (e.type === "server") r.region = e.region;
   if (e.type === "layer") {
-    r.layers[e.n] = e.state === "start" ? { state: "on", at: e.at, since: r.layers[e.n]?.since ?? performance.now() } : { state: "done", ms: e.at - r.layers[e.n].at };
-    if (r === run) $("heard").textContent = LAYERS[e.n] + (e.state === "start" ? " started" : " done");
+    r.layers[e.n] = e.state === "start" ? { state: "on", at: e.at, since: r.layers[e.n]?.since ?? performance.now() } : { state: e.state, ms: e.at - r.layers[e.n].at };
+    if (r === run) $("heard").textContent = LAYERS[e.n] + ({ start: " started", done: " done", failed: " stopped" })[e.state];
   }
   if (e.type === "begin") r.begun[e.name] = { ...e, since: performance.now() };
   if (e.type === "step") { delete r.begun[e.name]; r.steps.push(e); }
   if (e.type === "image") { r.images[e.name] = e; overlay(e); }
   if (e.type === "error") fail(r, e.message);
-  if (e.type === "answer") { r.answer = e; r.field.setStyle({ dashArray: null }); }
+  if (e.type === "answer") { r.answer = e; r.total = performance.now() - r.start; r.field.setStyle({ dashArray: null }); }
+  if (e.type === "route") { r.route = e; if (!e.problem) drive(e); }
 }
 
 function fail(r, message) {
@@ -164,12 +165,26 @@ async function analyse(at) {
     if (!res.ok) { const d = (await res.json().catch(() => ({}))).detail; throw new Error(typeof d === "string" ? d : "Pick a field in India and a day up to today."); }
     await listen(r, res);
     if (r === run && !r.answer && !r.error) fail(r, "The connection dropped. Tap again.");
+    if (r.answer && !r.route) lost(r);
   } catch (e) {
     if (r !== run) return;
-    fail(r, e instanceof TypeError ? "Offline" : e.message);
+    r.answer ? lost(r) : fail(r, e instanceof TypeError ? "Offline" : e.message);      // an answer stands without a route
   }
   clearInterval(r.clock);
-  if (r === run) { r.total = performance.now() - r.start; panel(); }
+  if (r === run) panel();
+}
+function lost(r) { r.begun = {}; r.layers[4] = { state: "failed" }; r.route = { problem: "The connection dropped. Tap again for a route." }; }
+
+// Layer 4 on the map: every square's call, the roads the flood map closes, the drive and its stops in order
+function drive(e) {
+  const still = { interactive: false }, line = (at, color, weight) => L.polyline(at, { color, weight, ...still }).addTo(drawn);
+  for (const u of e.units) L.polygon(u.ring, { color: COLOR[u.call], weight: 2, fill: false, ...still }).addTo(drawn);
+  line(e.closed, "#fff", 6); line(e.closed, "#e6003d", 3);
+  if (e.line.length) { line(e.line, "#fff", 7); line(e.line, "#111", 4); }
+  const mark = (at, className, html, size) => L.marker(at, { ...still, keyboard: false, icon: L.divIcon({ className, html, iconSize: [size, size] }) }).addTo(drawn);
+  mark(e.start, "start", "", 18);
+  e.stops.forEach((s, i) => mark([s.lat, s.lon], "stop r0", String(i + 1), 24));
+  run.field.bringToFront();
 }
 
 function overlay(e) {
@@ -187,7 +202,7 @@ function panel() {
     $("head").dataset.key = key;
     $("head").className = "row" + (a ? " " + kind : "");
     $("head").replaceChildren(...(r.error || !run ? [el("span", { className: "say" }, r.error ?? hint)]
-      : a ? [icon(kind), el("span", { className: "big" }, pct(a.share)), el("span", { className: "say" }, "flooded, " + sure(a.p_right) + " it is " + (kind === "wet" ? "over " : "under ") + pct(a.tau))]
+      : a ? [icon(kind), el("span", { className: "big call" }, kind === "wet" ? "Flooded" : "Not flooded"), el("span", { className: "say" }, pct(a.share) + " under water, " + sure(a.p_right))]
       : [el("span", { className: "big", id: "timer" })]),
       ...(run ? [el("button", { "aria-label": "Close", onclick: () => { stopLive(); drawn.clearLayers(); zoomed(); } }, icon("close"))] : []));
   }
@@ -206,12 +221,13 @@ function panel() {
     tile.disabled = !e; tile.setAttribute("aria-pressed", r.picked === tile.dataset.image);
     img.hidden = !e; if (e && img.src !== e.picture) img.src = e.picture;
   }
-  if (r.drawn === (r.drawn = Object.keys(r.images).length + "|" + r.picked + "|" + !!a + "|" + !!r.total)) return;    // the rest changes only with new events
+  if (r.drawn === (r.drawn = Object.keys(r.images).length + "|" + r.picked + "|" + !!a + "|" + !!r.route)) return;    // the rest changes only with new events
   const [data, flood] = document.querySelectorAll(".figures"), e = r.images[r.picked];
   data.replaceChildren(...(e && e.name !== "Flood" ? facts(e) : []));
   flood.replaceChildren(...(e?.name === "Flood" ? facts(e) : []));
   histogram(r.images.Flood?.histogram);
   curve(a);
+  shift(r.route);
   totals(r);
 }
 
@@ -264,6 +280,19 @@ function curve(a) {
     part(0, tau, "under"), part(tau, 1, "over"), ...frame, shape("circle", { cx: x(a.share), cy: base, r: 5, class: "dot" }));
 }
 
+// Layer 4: the officer's day. Each block is a stop, the gaps are driving
+function shift(e) {
+  const W = 420, H = 46, ok = e && !e.problem, day = ok ? e.day : 240, x = (m) => W * m / day;
+  $("lines").hidden = $("trip").hidden = !ok;
+  if (e?.problem) return $("shift").replaceChildren(el("p", {}, e.problem));
+  chart("shift", ok ? `${e.stops.length} stops in ${e.minutes} minutes, ${e.drive} of them driving` : "Not planned yet", W, H, shape("rect", { x: 0, y: 0, width: W, height: 26, class: "axis" }),
+    ...(ok ? e.stops : []).flatMap((s, i) => { const t = word(x(s.minute + e.visit / 2), 17, i + 1); t.setAttribute("class", "no"); return [shape("rect", { x: x(s.minute), y: 0, width: x(e.visit), height: 26 }), t]; }),
+    word(0, H - 4, "0", "start"), word(W / 2, H - 4, day / 120 + " h"), word(W, H - 4, day / 60 + " h", "end"));
+  if (ok) $("trip").replaceChildren(...table([["Stops", e.stops.length + " of " + e.units.length + " squares"], ["Field checks", e.checks], ["Driving", e.drive + " min"],
+    ["Roads flooded", e.closed_km + " of " + e.road_km + " km"], ["Squares out of reach", e.cut_off], ["Flooded roads the usual route hits", e.usual_blocked],
+    ["Wrong calls expected now", e.wrong_before.toFixed(1)], ["After the checks", e.wrong_after.toFixed(1)]]));
+}
+
 const figure = ([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, String(v)));
 function table(cells) {
   const f = cells.filter(([, v]) => v !== undefined && v !== null).map(figure);
@@ -286,7 +315,7 @@ function facts(e) {
 function totals(r) {
   const a = r.answer, all = Object.values(r.images), sum = (k) => all.reduce((s, e) => s + (e[k] || 0), 0);
   $("totals").hidden = !a; $("receipt").textContent = a ? "Receipt " + a.receipt : "";
-  if (a) $("totals").replaceChildren(...table([["Answer in", ms(r.total || performance.now() - r.start)], ["Your first byte", ms(r.first)], ["Server", ms(a.ms) + " " + r.region],
+  if (a) $("totals").replaceChildren(...table([["Answer in", ms(r.total)], ["Your first byte", ms(r.first)], ["Server", ms(a.ms) + " " + r.region],
     ["Data read", mb(sum("read_kb"))], ["Data available", (sum("file_mb") / 1000).toFixed(1) + " GB"], [a.cropland_only ? "Cropland" : "All land", a.hectares + " ha"],
     ["Image taken", day(a.after)], ["Compared with", day(a.before)], ["Likely", pct(a.low) + " to " + pct(a.high)]]));
 }

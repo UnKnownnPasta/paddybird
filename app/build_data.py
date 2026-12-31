@@ -17,6 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ART = ROOT / "notebooks" / "artifacts"
 sys.path.insert(0, str(ROOT / "notebooks"))
 from paddybird import estimator as E, routing as R  # noqa: E402
+from route import road_shapes  # noqa: E402
 
 AREAS = {
     "godavari": "Practice area, Godavari delta. The roads are real. The flood map is simulated.",
@@ -63,34 +64,6 @@ def build():
     return dict(tau=hyper["tau"], m=hyper["m"], map_sd=round(hyper["map_rmse"], 6), areas=AREAS, units=units, routes=routes)
 
 
-def road_shapes(nodes):
-    """{(u, v): [[lat, lon], ...]} for each graph edge. Layer 1 keeps only junctions; this walks the cached
-    OpenStreetMap ways between them to get the bends back."""
-    osm = json.loads((ROOT / "notebooks" / "data" / "osm_godavari_block.json").read_text(encoding="utf-8"))["osm"]["elements"]
-    pos = {x["id"]: [round(x["lat"], 5), round(x["lon"], 5)] for x in osm if x["type"] == "node"}
-    kept = {int(o): int(i) for o, i in zip(nodes.osm_id, nodes.node_id)}
-    near = {}
-    for way in osm:
-        for a, b in zip(way.get("nodes", []), way.get("nodes", [])[1:]):
-            near.setdefault(a, set()).add(b)
-            near.setdefault(b, set()).add(a)
-    length = lambda line: sum(np.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(line, line[1:]))
-    shapes = {}
-    for start in kept:
-        for first in near.get(start, ()):
-            path = [start, first]
-            while path[-1] not in kept:
-                onward = near[path[-1]] - {path[-2]}
-                if len(onward) != 1:
-                    break
-                path.append(onward.pop())
-            if path[-1] in kept:
-                key, line = (kept[start], kept[path[-1]]), [pos[p] for p in path]
-                if key not in shapes or length(line) < length(shapes[key]):
-                    shapes[key] = line
-    return shapes
-
-
 def build_map():
     """Unit boxes, route lines, flooded roads and flood image boxes, all as [lat, lon]. Returns (map, images)."""
     box = lambda w, s, e, n: [[round(float(s), 5), round(float(w), 5)], [round(float(n), 5), round(float(e), 5)]]
@@ -113,7 +86,8 @@ def build_map():
             images[u.chip], flood[u.chip] = rgba, box(b.west, b.south, b.east, b.north)
 
     nodes = pd.read_parquet(ART / "layer1" / "roads_nodes.parquet").sort_values("node_id")
-    road = road_shapes(nodes)
+    osm = json.loads((ROOT / "notebooks" / "data" / "osm_godavari_block.json").read_text(encoding="utf-8"))["osm"]["elements"]
+    road = road_shapes({int(o): int(i) for o, i in zip(nodes.osm_id, nodes.node_id)}, osm)
     reg = R.load_region(ART, seed=4)
     wet = [road[a, b] for (a, b), p in zip(reg["edges"].tolist(), reg["p_edge"]) if p > 0.5]
     lines = [[p for a, b in zip(r["node_path"], r["node_path"][1:]) if a != b for p in road[a, b]] for r in json.loads((ART / "layer4" / "routes_day1.json").read_text())["routes"]]
@@ -126,8 +100,9 @@ if __name__ == "__main__":
     out.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
     geometry, images = build_map()
     static = out.parent / "static"
-    # the live site is deployed from app/ alone, so it carries a copy of layer 2's rule
-    (out.parent / "water.py").write_bytes((ROOT / "notebooks" / "paddybird" / "water.py").read_bytes())
+    # the live site is deployed from app/ alone, so it carries copies of layer 2's rule and layer 4's planner
+    for copy in ("water.py", "layers/allocation.py", "layers/selection.py", "layers/routing.py", "layers/roads.py"):
+        (out.parent / copy).write_bytes((ROOT / "notebooks" / "paddybird" / pathlib.Path(copy).name).read_bytes())
     (static / "map.json").write_text(json.dumps(geometry, separators=(",", ":")), encoding="utf-8", newline="\n")
     (static / "flood").mkdir(exist_ok=True)
     for chip, rgba in images.items():

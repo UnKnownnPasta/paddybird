@@ -59,8 +59,19 @@ def scene(name, when, orbit=150):
             "properties": {"datetime": when, "platform": "sentinel-1a", "proj:code": CODE, "sat:relative_orbit": orbit, "sat:orbit_state": "descending"}}
 
 
+def town():
+    """A 9 x 9 grid of roads, 500 m apart, around the field."""
+    node = lambda r, c: 1 + 9 * r + c
+    back = Transformer.from_crs(CODE, 4326, always_xy=True)
+    places = [(r, c, *back.transform(X + 500 * (c - 4), Y - 500 * (r - 4))) for r in range(9) for c in range(9)]
+    lines = [[node(r, c) for c in range(9)] for r in range(9)] + [[node(r, c) for r in range(9)] for c in range(9)]
+    return [{"type": "node", "id": node(r, c), "lon": lo, "lat": la} for r, c, lo, la in places] + \
+           [{"type": "way", "id": i, "nodes": n, "tags": {"highway": "tertiary"}} for i, n in enumerate(lines)]
+
+
 @pytest.fixture
 def archive(monkeypatch):
+    monkeypatch.setattr(live, "_roads", {})
     rng = np.random.default_rng(0)
     land = lambda db: (10 ** (db / 10) * rng.gamma(4, 1 / 4, (1600, 1600))).astype("<f4")
     files = {f"{when}-{band}": land(db) for when in ("dry", "wet") for band, db in (("vv", -8), ("vh", -14))}
@@ -80,6 +91,12 @@ def archive(monkeypatch):
         if "/search" in url:
             found = state["scenes"] if json["datetime"].startswith("2026-05") or "2026-07" in json["datetime"] else [scene("dry", "2026-04-20T00:00:00Z")]
             return __import__("json").dumps({"features": found}).encode(), r, 0.01, 0.02
+        if url == live.ROADS:
+            if state.get("no roads"):
+                raise live.httpx.ReadTimeout("slow")
+            if state.pop("busy", 0):
+                raise live.httpx.HTTPStatusError("busy", request=None, response=live.httpx.Response(429))
+            return __import__("json").dumps({"elements": town()}).encode(), r, 0.01, 0.02
         if "/token/" in url:
             return b'{"token": "t=1", "msft:expiry": "2099-01-01T00:00:00Z"}', r, 0.01, 0.02
         blob = blobs["cover" if "worldcover" in url else url.split("/")[-1].split(".tif")[0]]
@@ -120,9 +137,9 @@ def test_a_flooded_field_is_above_and_every_step_is_timed(archive):
     answer = kinds["answer"][0]
     assert answer["call"] == "above" and answer["share"] > 0.8 and answer["cropland_only"] and 0.5 <= answer["p_right"] <= 1
     assert {e["name"] for e in kinds["image"]} == {"Before VV", "Before VH", "After VV", "After VH", "Cropland", "Flood"}
-    assert all(e["ms"] >= 0 and e["at"] >= 0 for e in kinds["step"]) and len(kinds["step"]) == 13
+    assert all(e["ms"] >= 0 and e["at"] >= 0 for e in kinds["step"]) and len(kinds["step"]) == 15
     order = [(e["n"], e["state"]) for e in events if e["type"] == "layer" and e["n"]]
-    assert order == [(n, state) for n in (1, 2, 3) for state in ("start", "done")]
+    assert order == [(n, state) for n in (1, 2, 3, 4) for state in ("start", "done")]
     assert sorted(e["name"] for e in events if e["type"] == "begin") == sorted(e["name"] for e in kinds["step"])
     drawn = next(e for e in kinds["image"] if e["name"] == "Flood")["histogram"]
     assert sum(drawn["counts"]) > 60000 and drawn["low"] < drawn["line"] < drawn["high"]
@@ -150,7 +167,7 @@ def test_endpoint_streams_and_limits(archive):
         assert client.post("/api/live", json={**body, **bad}).status_code == 422
     r = client.post("/api/live", json=body)
     lines = [json.loads(x) for x in r.text.splitlines()]
-    assert r.status_code == 200 and lines[0]["type"] == "server" and lines[-1]["type"] == "answer"
+    assert r.status_code == 200 and lines[0]["type"] == "server" and lines[-1]["type"] == "route"
     server._recent["testclient"].extend([server.time.monotonic()] * server.PER_MINUTE)
     assert client.post("/api/live", json=body).status_code == 429
     server._recent.clear()
@@ -168,7 +185,46 @@ def test_getting_ready_opens_the_archive_once(archive, monkeypatch):
     assert len(asked) == 1
 
 
-def test_the_flood_rule_is_layer_2s_own():
-    ours = pathlib.Path(live.__file__).with_name("water.py")
-    theirs = ours.parents[1] / "notebooks" / "paddybird" / "water.py"
-    assert ours.read_text(encoding="utf-8") == theirs.read_text(encoding="utf-8")
+def test_the_day_keeps_off_flooded_roads(archive):
+    events = list(live.analyse(LAT, LON, date(2026, 7, 16), 1000))
+    kinds = [e["type"] for e in events]
+    r = events[-1]
+    assert r["type"] == "route" and "problem" not in r and kinds.index("answer") < kinds.index("route")
+    assert 0 < len(r["stops"]) < len(r["units"]) == 25 and r["minutes"] <= r["day"] and r["checks"] == 12 * len(r["stops"])
+    # the flooded strip covers x -1000 to +1000 m and cuts the grid in two, so the drive stays on one side of it
+    x = lambda points: np.array([Transformer.from_crs(4326, CODE, always_xy=True).transform(lo, la)[0] - X for la, lo in points])
+    side = x(r["line"])
+    assert (side < -900).all() or (side > 900).all()
+    assert r["closed_km"] > 5 and r["cut_off"] > 0 and r["usual_blocked"] > 0 and r["wrong_after"] < r["wrong_before"]
+    calls = {round(x([u["ring"][0]])[0] / 1000): u["call"] for u in r["units"]}
+    assert calls[-1] == calls[0] == "above" and calls[-2] == calls[2] == "below"
+
+
+def test_the_answer_stands_when_the_road_map_is_down(archive):
+    archive["no roads"] = True
+    events = list(live.analyse(LAT, LON, date(2026, 7, 16), 1000))
+    assert [e["type"] for e in events if e["type"] in ("answer", "error", "route")] == ["answer", "route"]
+    assert "road map" in events[-1]["problem"]
+    assert [e["state"] for e in events if e["type"] == "layer" and e["n"] == 4] == ["start", "failed"]
+
+
+def test_a_busy_road_map_is_asked_once_more(archive, monkeypatch):
+    archive["busy"], naps = True, []
+    monkeypatch.setattr(live.time, "sleep", naps.append)
+    assert live.find_roads(LAT, LON, 0.02, 0.02)[0] and naps == [2]
+
+
+def test_older_images_that_give_their_projection_as_a_number(archive):
+    old = scene("wet", "2026-07-15T00:00:00Z")
+    old["properties"].update({"proj:code": None, "proj:epsg": 32646})
+    archive["scenes"] = [old]
+    assert [e for e in live.analyse(LAT, LON, date(2026, 7, 16), 1000) if e["type"] == "answer"][0]["call"] == "above"
+
+
+def test_the_layers_are_the_notebooks_own():
+    ours = pathlib.Path(live.__file__).parent
+    theirs = ours.parent / "notebooks" / "paddybird"
+    for f in [ours / "water.py", *(p for p in (ours / "layers").glob("*.py") if p.name != "__init__.py")]:
+        assert f.read_text(encoding="utf-8") == (theirs / f.name).read_text(encoding="utf-8"), f.name
+    tuned = json.loads((ours.parent / "notebooks/artifacts/layer4/tuning.json").read_text())
+    assert (live.route.CLOSE, live.route.SLOW) == (tuned["chosen_p_close"], tuned["chosen_plan_slow"])
